@@ -160,3 +160,84 @@ router.post('/attempts/start', requireRole('student'), (req: AuthedRequest, res)
   const orderedQuestions = questionOrder
     .map((id) => qMap.get(id))
     .filter((q): q is Question => Boolean(q))
+    .map(stripQuestionAnswer);
+
+  res.status(201).json({attempt, exam, questions: orderedQuestions});
+});
+
+router.put('/attempts/:id/answers', requireRole('student'), (req: AuthedRequest, res) => {
+  const schema = z.object({
+    questionId: z.string().min(1),
+    response: z.string().max(10000),
+  });
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({error: 'Invalid answer payload.'});
+    return;
+  }
+
+  const user = req.user!;
+  const attempts = readJson<Attempt[]>('attempts', []);
+  const idx = attempts.findIndex((a) => a.id === req.params.id && a.studentId === user.id);
+  if (idx === -1) {
+    res.status(404).json({error: 'Examination session not found.'});
+    return;
+  }
+
+  const exams = readJson<Exam[]>('exams', []);
+  const questions = readJson<Question[]>('questions', []);
+  const checked = finalizeIfExpired(attempts[idx], exams, questions);
+  if (checked.status !== 'in_progress') {
+    attempts[idx] = checked;
+    writeJson('attempts', attempts);
+    res.status(409).json({
+      error: 'Session has already ended and been submitted.',
+      autoSubmitted: checked.autoSubmitted,
+    });
+    return;
+  }
+
+  if (!checked.questionOrder.includes(parsed.data.questionId)) {
+    res.status(400).json({error: 'Question does not belong to this examination session.'});
+    return;
+  }
+
+  const now = new Date().toISOString();
+  attempts[idx] = {
+    ...checked,
+    answers: {
+      ...checked.answers,
+      [parsed.data.questionId]: {
+        questionId: parsed.data.questionId,
+        response: parsed.data.response,
+        needsReview: false,
+        savedAt: now,
+      },
+    },
+  };
+  writeJson('attempts', attempts);
+  res.json({savedAt: now, expiresAt: attempts[idx].expiresAt});
+});
+
+router.post('/attempts/:id/submit', requireRole('student'), (req: AuthedRequest, res) => {
+  const schema = z.object({
+    answers: z.record(z.string(), z.string().max(10000)).optional(),
+    autoSubmitted: z.boolean().optional(),
+  });
+  const parsed = schema.safeParse(req.body || {});
+  if (!parsed.success) {
+    res.status(400).json({error: 'Invalid submission data.'});
+    return;
+  }
+
+  const user = req.user!;
+  const attempts = readJson<Attempt[]>('attempts', []);
+  const idx = attempts.findIndex((a) => a.id === req.params.id && a.studentId === user.id);
+  if (idx === -1) {
+    res.status(404).json({error: 'Examination session not found.'});
+    return;
+  }
+
+  const current = attempts[idx];
+  if (current.status !== 'in_progress') {
+    res.json({attempt: current, alreadySubmitted: true});
