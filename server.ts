@@ -29,3 +29,34 @@ async function bootstrap() {
     const {createServer: createViteServer} = await import('vite');
     const ngAllowedHosts = (process.env.NG_ALLOWED_HOSTS || '')
       .split(',')
+      .map((h) => h.trim())
+      .filter(Boolean);
+    const vite = await createViteServer({
+      server: {
+        middlewareMode: true,
+        allowedHosts: ngAllowedHosts.length > 0 ? [...ngAllowedHosts, 'localhost', '127.0.0.1'] : true,
+        hmr: process.env.DISABLE_HMR === 'true' ? false : undefined,
+      },
+      appType: 'spa',
+    });
+    app.use(vite.middlewares);
+  } else {
+    const distPath = path.resolve(process.cwd(), 'dist');
+    if (fs.existsSync(distPath)) {
+      app.use(express.static(distPath));
+      app.get('*', (_req, res) => {
+        res.sendFile(path.join(distPath, 'index.html'));
+      });
+    }
+  }
+
+  app.listen(PORT, HOST, () => {
+    console.log(`ExamForge server listening on http://${HOST}:${PORT}`);
+  });
+}
+
+bootstrap().catch((err) => {
+  console.error('Failed to start ExamForge server:', err);
+  process.exit(1);
+});
+
