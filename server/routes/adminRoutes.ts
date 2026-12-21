@@ -330,3 +330,86 @@ router.put('/users/:id/status', requireRole('admin'), (req: AuthedRequest, res) 
   const idx = users.findIndex((u) => u.id === req.params.id);
   if (idx === -1) {
     res.status(404).json({error: 'User not found.'});
+    return;
+  }
+  users[idx].active = parsed.data.active;
+  if (!parsed.data.active) revokeSessionsForUser(users[idx].id);
+  saveUsers(users);
+  if (req.user) {
+    logActivity(
+      req.user,
+      parsed.data.active ? 'Reactivated user account' : 'Deactivated user account',
+      users[idx].email,
+    );
+  }
+  res.json({user: toPublicUser(users[idx])});
+});
+
+const settingsSchema = z.object({
+  institutionName: z.string().trim().min(2).max(160),
+  tagline: z.string().trim().max(240),
+  academicYear: z.string().trim().min(2).max(40),
+  contactEmail: z.string().trim().email(),
+  address: z.string().trim().max(240),
+  examRules: z.string().trim().max(2000),
+  defaultPassingPercent: z.number().min(0).max(100),
+  allowSelfRegistration: z.boolean(),
+  lateSubmissionGraceSeconds: z.number().min(0).max(300),
+});
+
+router.put('/settings', requireRole('admin'), (req: AuthedRequest, res) => {
+  const parsed = settingsSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({error: 'Please check institution settings values.'});
+    return;
+  }
+  writeJson('settings', parsed.data);
+  if (req.user) logActivity(req.user, 'Updated institution settings', parsed.data.institutionName);
+  res.json({settings: parsed.data});
+});
+
+const subjectSchema = z.object({
+  name: z.string().trim().min(2).max(100),
+  code: z.string().trim().min(2).max(20),
+  description: z.string().trim().max(240).default(''),
+});
+
+router.post('/subjects', requireRole('admin'), (req: AuthedRequest, res) => {
+  const parsed = subjectSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({error: 'Invalid subject fields.'});
+    return;
+  }
+  const subjects = readJson<Subject[]>('subjects', []);
+  const subject: Subject = {id: makeId('sub'), ...parsed.data};
+  subjects.push(subject);
+  writeJson('subjects', subjects);
+  if (req.user) logActivity(req.user, 'Added subject', `${subject.name} (${subject.code})`);
+  res.status(201).json({subject});
+});
+
+router.delete('/subjects/:id', requireRole('admin'), (req: AuthedRequest, res) => {
+  const subjects = readJson<Subject[]>('subjects', []);
+  const target = subjects.find((s) => s.id === req.params.id);
+  if (!target) {
+    res.status(404).json({error: 'Subject not found.'});
+    return;
+  }
+  writeJson('subjects', subjects.filter((s) => s.id !== target.id));
+  if (req.user) logActivity(req.user, 'Deleted subject', target.name);
+  res.json({ok: true});
+});
+
+const classSchema = z.object({
+  name: z.string().trim().min(2).max(120),
+  course: z.string().trim().min(2).max(100),
+  year: z.string().trim().min(2).max(20),
+  capacity: z.number().int().min(1).max(1000).default(40),
+});
+
+router.post('/classes', requireRole('admin'), (req: AuthedRequest, res) => {
+  const parsed = classSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({error: 'Invalid class fields.'});
+    return;
+  }
