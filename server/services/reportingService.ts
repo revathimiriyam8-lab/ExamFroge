@@ -147,3 +147,77 @@ export function buildReportData(filters?: {subjectId?: string; classId?: string}
         attempts: subGraded.length,
         averageMarks:
           subGraded.length > 0
+            ? round1(subGraded.reduce((s, a) => s + a.marksObtained, 0) / subGraded.length)
+            : 0,
+        averagePercentage:
+          subGraded.length > 0
+            ? round1(subGraded.reduce((s, a) => s + a.percentage, 0) / subGraded.length)
+            : 0,
+        passPercentage:
+          subGraded.length > 0
+            ? round1((subGraded.filter((a) => a.passed).length / subGraded.length) * 100)
+            : 0,
+      };
+    });
+
+  const classPerformance = classes
+    .filter((c) => !filters?.classId || c.id === filters.classId)
+    .map((cls) => {
+      const clsStudents = students.filter((s) => s.classId === cls.id);
+      const clsStudentIds = new Set(clsStudents.map((s) => s.id));
+      const clsGraded = gradedAttempts.filter((a) => clsStudentIds.has(a.studentId));
+      return {
+        classId: cls.id,
+        className: cls.name,
+        course: cls.course,
+        students: clsStudents.length,
+        attempts: clsGraded.length,
+        averagePercentage:
+          clsGraded.length > 0
+            ? round1(clsGraded.reduce((s, a) => s + a.percentage, 0) / clsGraded.length)
+            : 0,
+        passPercentage:
+          clsGraded.length > 0
+            ? round1((clsGraded.filter((a) => a.passed).length / clsGraded.length) * 100)
+            : 0,
+      };
+    });
+
+  const rankingsRaw = students
+    .filter((s) => !filters?.classId || s.classId === filters.classId)
+    .map((student) => {
+      const stGraded = gradedAttempts.filter((a) => a.studentId === student.id);
+      const obtained = stGraded.reduce((s, a) => s + a.marksObtained, 0);
+      const possible = stGraded.reduce((s, a) => s + a.totalMarks, 0);
+      return {
+        rank: 0,
+        studentId: student.id,
+        studentCode: student.studentId || '—',
+        name: student.name,
+        className: classMap.get(student.classId || '')?.name || 'Unassigned',
+        examsTaken: stGraded.length,
+        totalMarksObtained: round1(obtained),
+        totalMarksPossible: round1(possible),
+        averagePercentage:
+          stGraded.length > 0
+            ? round1(stGraded.reduce((s, a) => s + a.percentage, 0) / stGraded.length)
+            : 0,
+        passedCount: stGraded.filter((a) => a.passed).length,
+      };
+    })
+    .filter((r) => r.examsTaken > 0)
+    .sort((a, b) => b.averagePercentage - a.averagePercentage || b.totalMarksObtained - a.totalMarksObtained)
+    .map((row, idx) => ({...row, rank: idx + 1}));
+
+  const difficulties: Difficulty[] = ['easy', 'medium', 'hard'];
+  const difficultyAnalysis = difficulties.map((difficulty) => {
+    const dQuestions = questions.filter(
+      (q) => q.difficulty === difficulty && (!filters?.subjectId || q.subjectId === filters.subjectId),
+    );
+    const qMap = new Map(dQuestions.map((q) => [q.id, q]));
+    let responsesEvaluated = 0;
+    let totalRatio = 0;
+
+    for (const attempt of gradedAttempts) {
+      for (const [qId, ans] of Object.entries(attempt.answers)) {
+        const q = qMap.get(qId);
