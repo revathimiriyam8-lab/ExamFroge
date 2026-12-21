@@ -105,3 +105,57 @@ export function applyManualGrading(
 ): Attempt {
   const now = new Date().toISOString();
   const nextAnswers: Record<string, AnswerEntry> = {...attempt.answers};
+  let totalObtained = 0;
+  let totalPossible = 0;
+
+  for (const qId of attempt.questionOrder) {
+    const question = questionMap.get(qId);
+    if (!question) continue;
+    totalPossible += question.marks;
+
+    const existing: AnswerEntry = nextAnswers[qId] || {
+      questionId: qId,
+      response: '',
+      needsReview: !isObjectiveType(question.type),
+      savedAt: now,
+    };
+
+    const incoming = grades[qId];
+    if (incoming !== undefined && Number.isFinite(incoming.marks)) {
+      const clamped = Math.max(0, Math.min(question.marks, Math.round(incoming.marks * 100) / 100));
+      nextAnswers[qId] = {
+        ...existing,
+        manualMarks: clamped,
+        awardedMarks: clamped,
+        feedback: incoming.feedback?.trim() || existing.feedback || '',
+        needsReview: false,
+      };
+      totalObtained += clamped;
+    } else {
+      const awarded = existing.awardedMarks ?? existing.autoMarks ?? 0;
+      nextAnswers[qId] = {
+        ...existing,
+        awardedMarks: awarded,
+        needsReview: false,
+      };
+      totalObtained += awarded;
+    }
+  }
+
+  const effectiveTotal = totalPossible > 0 ? totalPossible : exam.totalMarks;
+  const percentage = effectiveTotal > 0 ? Math.round((totalObtained / effectiveTotal) * 1000) / 10 : 0;
+
+  return {
+    ...attempt,
+    answers: nextAnswers,
+    marksObtained: Math.round(totalObtained * 100) / 100,
+    totalMarks: effectiveTotal,
+    percentage,
+    passed: totalObtained >= exam.passingMarks,
+    status: 'graded',
+    gradedBy: graderId,
+    gradedAt: now,
+    overallFeedback: overallFeedback.trim(),
+  };
+}
+
