@@ -241,3 +241,84 @@ router.post('/attempts/:id/submit', requireRole('student'), (req: AuthedRequest,
   const current = attempts[idx];
   if (current.status !== 'in_progress') {
     res.json({attempt: current, alreadySubmitted: true});
+    return;
+  }
+
+  const exams = readJson<Exam[]>('exams', []);
+  const exam = exams.find((e) => e.id === current.examId);
+  if (!exam) {
+    res.status(404).json({error: 'Associated examination not found.'});
+    return;
+  }
+
+  const questions = readJson<Question[]>('questions', []);
+  const qMap = new Map(questions.map((q) => [q.id, q]));
+  const mergedAnswers = {...current.answers};
+  const now = new Date().toISOString();
+  if (parsed.data.answers) {
+    for (const [qId, response] of Object.entries(parsed.data.answers)) {
+      if (current.questionOrder.includes(qId)) {
+        mergedAnswers[qId] = {questionId: qId, response, needsReview: false, savedAt: now};
+      }
+    }
+  }
+
+  const expired = Date.now() > new Date(current.expiresAt).getTime();
+  const finalized = evaluateAttemptOnSubmit(
+    {...current, answers: mergedAnswers},
+    exam,
+    qMap,
+    Boolean(parsed.data.autoSubmitted || expired),
+  );
+  attempts[idx] = finalized;
+  writeJson('attempts', attempts);
+
+  logActivity(
+    user,
+    finalized.autoSubmitted ? 'Examination auto-submitted at deadline' : 'Submitted examination',
+    exam.title,
+  );
+
+  res.json({
+    attempt: {
+      ...finalized,
+      marksObtained: exam.resultsPublished ? finalized.marksObtained : undefined,
+      percentage: exam.resultsPublished ? finalized.percentage : undefined,
+      passed: exam.resultsPublished ? finalized.passed : undefined,
+    },
+    resultsPublished: exam.resultsPublished,
+  });
+});
+
+// ---- Student Results & History ----
+router.get('/student/results', requireRole('student'), (req: AuthedRequest, res) => {
+  const user = req.user!;
+  const attempts = readJson<Attempt[]>('attempts', []).filter(
+    (a) => a.studentId === user.id && (a.status === 'submitted' || a.status === 'graded'),
+  );
+  const exams = readJson<Exam[]>('exams', []);
+  const subjects = readJson<Subject[]>('subjects', []);
+  const examMap = new Map(exams.map((e) => [e.id, e]));
+  const subjectMap = new Map(subjects.map((s) => [s.id, s]));
+
+  const results = attempts
+    .map((a) => {
+      const exam = examMap.get(a.examId);
+      const published = Boolean(exam?.resultsPublished);
+      return {
+        id: a.id,
+        examId: a.examId,
+        examTitle: exam?.title || 'Examination',
+        subjectName: subjectMap.get(exam?.subjectId || '')?.name || 'General',
+        submittedAt: a.submittedAt,
+        autoSubmitted: a.autoSubmitted,
+        status: a.status,
+        resultsPublished: published,
+        totalMarks: a.totalMarks,
+        passingMarks: exam?.passingMarks ?? 0,
+        marksObtained: published && a.status === 'graded' ? a.marksObtained : undefined,
+        percentage: published && a.status === 'graded' ? a.percentage : undefined,
+        passed: published && a.status === 'graded' ? a.passed : undefined,
+        overallFeedback: published ? a.overallFeedback : undefined,
+      };
+    })
