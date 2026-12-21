@@ -8,3 +8,14 @@ export function logActivity(
 ): void {
   const current = readJson<ActivityLog[]>('activity', []);
   current.unshift({
+    id: makeId('act'),
+    actorId: actor.id,
+    actorName: actor.name,
+    actorRole: actor.role,
+    action,
+    target,
+    timestamp: new Date().toISOString(),
+  });
+  writeJson('activity', current.slice(0, 150));
+}
+
