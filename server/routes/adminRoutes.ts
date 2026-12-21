@@ -81,3 +81,86 @@ router.get('/students', requireRole('admin', 'teacher'), (req, res) => {
   const search = String(req.query.search || '').trim().toLowerCase();
   const classId = String(req.query.classId || '').trim();
   const attempts = readJson<Attempt[]>('attempts', []);
+  const students = getUsers()
+    .filter((u) => u.role === 'student')
+    .filter((u) => !classId || u.classId === classId)
+    .filter(
+      (u) =>
+        !search ||
+        u.name.toLowerCase().includes(search) ||
+        u.email.toLowerCase().includes(search) ||
+        (u.studentId || '').toLowerCase().includes(search),
+    )
+    .map((u) => {
+      const stuAttempts = attempts.filter((a) => a.studentId === u.id && (a.status === 'graded' || a.status === 'submitted'));
+      const graded = stuAttempts.filter((a) => a.status === 'graded');
+      const avg = graded.length > 0 ? Math.round((graded.reduce((s, a) => s + a.percentage, 0) / graded.length) * 10) / 10 : 0;
+      return {
+        ...toPublicUser(u),
+        examsTaken: stuAttempts.length,
+        averagePercentage: avg,
+      };
+    });
+  res.json({students});
+});
+
+router.post('/students', requireRole('admin'), (req: AuthedRequest, res) => {
+  const parsed = studentSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({error: 'Invalid student profile details.'});
+    return;
+  }
+  const users = getUsers();
+  const email = parsed.data.email.toLowerCase();
+  if (users.some((u) => u.email.toLowerCase() === email)) {
+    res.status(409).json({error: 'A user with this email already exists.'});
+    return;
+  }
+  const count = users.filter((u) => u.role === 'student').length + 1;
+  const student: StoredUser = {
+    id: makeId('usr'),
+    name: parsed.data.name,
+    email,
+    passwordHash: hashPassword(parsed.data.password || 'Student@123'),
+    role: 'student',
+    active: parsed.data.active ?? true,
+    createdAt: new Date().toISOString(),
+    studentId: parsed.data.studentId || `EF-2026-${String(count).padStart(3, '0')}`,
+    classId: parsed.data.classId || 'cls_se_a',
+    course: parsed.data.course || 'B.Sc Computer Science',
+    enrollmentYear: parsed.data.enrollmentYear || '2026',
+    phone: parsed.data.phone || '',
+  };
+  users.push(student);
+  saveUsers(users);
+  if (req.user) logActivity(req.user, 'Added student record', `${student.name} (${student.studentId})`);
+  res.status(201).json({student: toPublicUser(student)});
+});
+
+router.put('/students/:id', requireRole('admin'), (req: AuthedRequest, res) => {
+  const parsed = studentSchema.partial().safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({error: 'Invalid student update data.'});
+    return;
+  }
+  const users = getUsers();
+  const idx = users.findIndex((u) => u.id === req.params.id && u.role === 'student');
+  if (idx === -1) {
+    res.status(404).json({error: 'Student not found.'});
+    return;
+  }
+  const target = users[idx];
+  if (parsed.data.email && parsed.data.email.toLowerCase() !== target.email.toLowerCase()) {
+    if (users.some((u) => u.email.toLowerCase() === parsed.data.email!.toLowerCase())) {
+      res.status(409).json({error: 'Email is already in use.'});
+      return;
+    }
+  }
+  users[idx] = {
+    ...target,
+    name: parsed.data.name ?? target.name,
+    email: parsed.data.email?.toLowerCase() ?? target.email,
+    studentId: parsed.data.studentId ?? target.studentId,
+    classId: parsed.data.classId ?? target.classId,
+    course: parsed.data.course ?? target.course,
+    enrollmentYear: parsed.data.enrollmentYear ?? target.enrollmentYear,
