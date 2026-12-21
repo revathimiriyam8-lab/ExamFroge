@@ -63,3 +63,68 @@ Open `http://localhost:3000` (or pass a custom port with `npx tsx server.ts --po
 
 - `npm run build` — Build the frontend bundle with Vite
 - `npm run start` — Start the server with Node.js
+- `npm run lint` — Type-check with `tsc --noEmit`
+
+## Project Structure
+
+```text
+examforge/
+├── server.ts
+├── server/
+│   ├── config.ts
+│   ├── routes/
+│   │   ├── academicRoutes.ts
+│   │   ├── adminRoutes.ts
+│   │   ├── authRoutes.ts
+│   │   └── examPortalRoutes.ts
+│   └── services/
+│       ├── activityService.ts
+│       ├── authService.ts
+│       ├── evaluationService.ts
+│       ├── jsonStore.ts
+│       ├── reportingService.ts
+│       ├── schedulingService.ts
+│       └── seedService.ts
+├── src/
+│   ├── App.tsx
+│   ├── api.ts
+│   ├── index.css
+│   ├── main.tsx
+│   ├── types.ts
+│   ├── assets/
+│   │   └── images/
+│   └── components/
+│       ├── AuthView.tsx
+│       ├── DashboardView.tsx
+│       ├── EvaluationView.tsx
+│       ├── ExamBuilderView.tsx
+│       ├── LandingPage.tsx
+│       ├── PeopleView.tsx
+│       ├── QuestionBankView.tsx
+│       ├── ReportsView.tsx
+│       ├── SettingsView.tsx
+│       ├── StudentPortalView.tsx
+│       ├── WorkspaceShell.tsx
+│       └── ui.tsx
+├── data/
+├── index.html
+├── package.json
+├── tsconfig.json
+├── vite.config.ts
+└── README.md
+```
+
+## User Roles
+
+- **Administrator:** Manages the institution, users, classes, subjects, settings, and examinations.
+- **Teacher:** Creates questions, schedules examinations, evaluates answers, and reviews reports.
+- **Student:** Attempts examinations and views published results.
+
+## Security Note
+
+ExamForge uses local password hashing and session-based authentication for demonstration purposes. It is not designed to guarantee secure high-stakes examinations or prevent sophisticated cheating.
+
+## Project Goal
+
+To demonstrate examination lifecycle management, question bank organization, assessment workflows, automated evaluation, and academic performance reporting.
+
