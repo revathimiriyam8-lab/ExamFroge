@@ -322,3 +322,84 @@ router.get('/student/results', requireRole('student'), (req: AuthedRequest, res)
         overallFeedback: published ? a.overallFeedback : undefined,
       };
     })
+    .sort((a, b) => new Date(b.submittedAt || 0).getTime() - new Date(a.submittedAt || 0).getTime());
+
+  res.json({results});
+});
+
+// ---- Teacher & Admin Evaluation / Grading ----
+router.get('/attempts', requireRole('admin', 'teacher'), (req, res) => {
+  const examId = String(req.query.examId || '').trim();
+  const status = String(req.query.status || '').trim();
+
+  const attempts = readJson<Attempt[]>('attempts', []);
+  const exams = readJson<Exam[]>('exams', []);
+  const subjects = readJson<Subject[]>('subjects', []);
+  const classes = readJson<AcademicClass[]>('classes', []);
+  const users = getUsers();
+
+  const examMap = new Map(exams.map((e) => [e.id, e]));
+  const subjectMap = new Map(subjects.map((s) => [s.id, s]));
+  const classMap = new Map(classes.map((c) => [c.id, c]));
+  const userMap = new Map(users.map((u) => [u.id, u]));
+
+  const list = attempts
+    .filter((a) => !examId || a.examId === examId)
+    .filter((a) => !status || a.status === status)
+    .map((a) => {
+      const exam = examMap.get(a.examId);
+      const stu = userMap.get(a.studentId);
+      return {
+        ...a,
+        examTitle: exam?.title || 'Deleted Exam',
+        subjectName: subjectMap.get(exam?.subjectId || '')?.name || 'General',
+        studentName: stu?.name || 'Student',
+        studentCode: stu?.studentId || '—',
+        className: classMap.get(stu?.classId || '')?.name || 'Unassigned',
+        passingMarks: exam?.passingMarks ?? 0,
+        resultsPublished: exam?.resultsPublished ?? false,
+      };
+    })
+    .sort((a, b) => new Date(b.submittedAt || b.startedAt).getTime() - new Date(a.submittedAt || a.startedAt).getTime());
+
+  res.json({attempts: list});
+});
+
+router.get('/attempts/:id/detail', requireRole('admin', 'teacher', 'student'), (req: AuthedRequest, res) => {
+  const attempts = readJson<Attempt[]>('attempts', []);
+  const attempt = attempts.find((a) => a.id === req.params.id);
+  if (!attempt) {
+    res.status(404).json({error: 'Attempt not found.'});
+    return;
+  }
+
+  const exam = readJson<Exam[]>('exams', []).find((e) => e.id === attempt.examId);
+  if (!exam) {
+    res.status(404).json({error: 'Examination not found.'});
+    return;
+  }
+
+  if (req.user?.role === 'student') {
+    if (attempt.studentId !== req.user.id) {
+      res.status(403).json({error: 'You can only view your own attempts.'});
+      return;
+    }
+    if (!exam.resultsPublished || attempt.status !== 'graded') {
+      res.status(403).json({error: 'Detailed results are not yet published for this examination.'});
+      return;
+    }
+  }
+
+  const questions = readJson<Question[]>('questions', []);
+  const qMap = new Map(questions.map((q) => [q.id, q]));
+  const orderedQuestions = attempt.questionOrder
+    .map((id) => qMap.get(id))
+    .filter((q): q is Question => Boolean(q));
+
+  const stu = getUsers().find((u) => u.id === attempt.studentId);
+  const subject = readJson<Subject[]>('subjects', []).find((s) => s.id === exam.subjectId);
+
+  res.json({
+    attempt: {
+      ...attempt,
+      examTitle: exam.title,
