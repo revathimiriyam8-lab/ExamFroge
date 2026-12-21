@@ -51,3 +51,57 @@ export function evaluateAttemptOnSubmit(
   for (const qId of attempt.questionOrder) {
     const question = questionMap.get(qId);
     if (!question) continue;
+    totalPossible += question.marks;
+
+    const existing = attempt.answers[qId];
+    const response = typeof existing?.response === 'string' ? existing.response : '';
+
+    if (isObjectiveType(question.type)) {
+      const autoMarks = evaluateObjectiveAnswer(question, response);
+      totalObtained += autoMarks;
+      nextAnswers[qId] = {
+        questionId: qId,
+        response,
+        autoMarks,
+        awardedMarks: autoMarks,
+        needsReview: false,
+        savedAt: existing?.savedAt || now,
+      };
+    } else {
+      needsManualReview = true;
+      nextAnswers[qId] = {
+        questionId: qId,
+        response,
+        needsReview: true,
+        savedAt: existing?.savedAt || now,
+      };
+    }
+  }
+
+  const effectiveTotal = totalPossible > 0 ? totalPossible : exam.totalMarks;
+  const percentage = effectiveTotal > 0 ? Math.round((totalObtained / effectiveTotal) * 1000) / 10 : 0;
+
+  return {
+    ...attempt,
+    answers: nextAnswers,
+    submittedAt: now,
+    autoSubmitted,
+    status: needsManualReview ? 'submitted' : 'graded',
+    marksObtained: Math.round(totalObtained * 100) / 100,
+    totalMarks: effectiveTotal,
+    percentage,
+    passed: totalObtained >= exam.passingMarks,
+    gradedAt: needsManualReview ? undefined : now,
+  };
+}
+
+export function applyManualGrading(
+  attempt: Attempt,
+  exam: Exam,
+  questionMap: Map<string, Question>,
+  grades: Record<string, {marks: number; feedback?: string}>,
+  overallFeedback: string,
+  graderId: string,
+): Attempt {
+  const now = new Date().toISOString();
+  const nextAnswers: Record<string, AnswerEntry> = {...attempt.answers};
