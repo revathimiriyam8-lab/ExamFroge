@@ -65,3 +65,70 @@ router.post('/questions', requireRole('admin', 'teacher'), (req: AuthedRequest, 
     subjectId: data.subjectId,
     topic: data.topic,
     type: data.type,
+    difficulty: data.difficulty,
+    marks: data.marks,
+    text: data.text,
+    options,
+    correctAnswer: data.correctAnswer,
+    explanation: data.explanation || '',
+    createdBy: req.user!.id,
+    createdAt: now,
+    updatedAt: now,
+  };
+  const questions = readJson<Question[]>('questions', []);
+  questions.unshift(question);
+  writeJson('questions', questions);
+  if (req.user) logActivity(req.user, 'Added question to bank', `${question.topic} (${question.type})`);
+  res.status(201).json({question});
+});
+
+router.put('/questions/:id', requireRole('admin', 'teacher'), (req: AuthedRequest, res) => {
+  const parsed = questionSchema.partial().safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({error: 'Invalid question fields.'});
+    return;
+  }
+  const questions = readJson<Question[]>('questions', []);
+  const idx = questions.findIndex((q) => q.id === req.params.id);
+  if (idx === -1) {
+    res.status(404).json({error: 'Question not found.'});
+    return;
+  }
+  const existing = questions[idx];
+  const nextType = parsed.data.type ?? existing.type;
+  let nextOptions = parsed.data.options !== undefined ? parsed.data.options.filter(Boolean) : existing.options;
+  if (nextType === 'true_false') nextOptions = ['True', 'False'];
+
+  questions[idx] = {
+    ...existing,
+    ...parsed.data,
+    type: nextType,
+    options: nextOptions,
+    updatedAt: new Date().toISOString(),
+  };
+  writeJson('questions', questions);
+  if (req.user) logActivity(req.user, 'Updated question', questions[idx].topic);
+  res.json({question: questions[idx]});
+});
+
+router.delete('/questions/:id', requireRole('admin', 'teacher'), (req: AuthedRequest, res) => {
+  const questions = readJson<Question[]>('questions', []);
+  const target = questions.find((q) => q.id === req.params.id);
+  if (!target) {
+    res.status(404).json({error: 'Question not found.'});
+    return;
+  }
+  writeJson('questions', questions.filter((q) => q.id !== target.id));
+  if (req.user) logActivity(req.user, 'Deleted question', target.topic);
+  res.json({ok: true});
+});
+
+const examSchema = z.object({
+  title: z.string().trim().min(3).max(160),
+  subjectId: z.string().min(1),
+  description: z.string().trim().max(500).default(''),
+  instructions: z.string().trim().max(2000).default(''),
+  durationMinutes: z.number().int().min(5).max(360),
+  passingMarks: z.number().min(0),
+  startDate: z.string().min(1),
+  endDate: z.string().min(1),
