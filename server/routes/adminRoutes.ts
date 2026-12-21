@@ -247,3 +247,86 @@ router.post('/teachers', requireRole('admin'), (req: AuthedRequest, res) => {
     return;
   }
   const count = users.filter((u) => u.role === 'teacher').length + 1;
+  const teacher: StoredUser = {
+    id: makeId('usr'),
+    name: parsed.data.name,
+    email,
+    passwordHash: hashPassword(parsed.data.password || 'Teacher@123'),
+    role: 'teacher',
+    active: parsed.data.active ?? true,
+    createdAt: new Date().toISOString(),
+    teacherCode: parsed.data.teacherCode || `FAC-${120 + count}`,
+    department: parsed.data.department || 'Academic Faculty',
+    subjectIds: parsed.data.subjectIds || [],
+    classIds: parsed.data.classIds || [],
+    canCreateExams: parsed.data.canCreateExams ?? true,
+  };
+  users.push(teacher);
+  saveUsers(users);
+  if (req.user) logActivity(req.user, 'Added teacher profile', `${teacher.name} (${teacher.teacherCode})`);
+  res.status(201).json({teacher: toPublicUser(teacher)});
+});
+
+router.put('/teachers/:id', requireRole('admin'), (req: AuthedRequest, res) => {
+  const parsed = teacherSchema.partial().safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({error: 'Invalid teacher update details.'});
+    return;
+  }
+  const users = getUsers();
+  const idx = users.findIndex((u) => u.id === req.params.id && u.role === 'teacher');
+  if (idx === -1) {
+    res.status(404).json({error: 'Teacher not found.'});
+    return;
+  }
+  const target = users[idx];
+  users[idx] = {
+    ...target,
+    name: parsed.data.name ?? target.name,
+    email: parsed.data.email?.toLowerCase() ?? target.email,
+    teacherCode: parsed.data.teacherCode ?? target.teacherCode,
+    department: parsed.data.department ?? target.department,
+    subjectIds: parsed.data.subjectIds ?? target.subjectIds,
+    classIds: parsed.data.classIds ?? target.classIds,
+    canCreateExams: parsed.data.canCreateExams ?? target.canCreateExams,
+    active: parsed.data.active ?? target.active,
+    passwordHash: parsed.data.password ? hashPassword(parsed.data.password) : target.passwordHash,
+  };
+  if (parsed.data.active === false) revokeSessionsForUser(target.id);
+  saveUsers(users);
+  if (req.user) logActivity(req.user, 'Updated teacher permissions', users[idx].name);
+  res.json({teacher: toPublicUser(users[idx])});
+});
+
+router.delete('/teachers/:id', requireRole('admin'), (req: AuthedRequest, res) => {
+  const users = getUsers();
+  const target = users.find((u) => u.id === req.params.id && u.role === 'teacher');
+  if (!target) {
+    res.status(404).json({error: 'Teacher not found.'});
+    return;
+  }
+  saveUsers(users.filter((u) => u.id !== target.id));
+  revokeSessionsForUser(target.id);
+  if (req.user) logActivity(req.user, 'Removed teacher profile', target.name);
+  res.json({ok: true});
+});
+
+router.get('/users', requireRole('admin'), (_req, res) => {
+  res.json({users: getUsers().map(toPublicUser)});
+});
+
+router.put('/users/:id/status', requireRole('admin'), (req: AuthedRequest, res) => {
+  const schema = z.object({active: z.boolean()});
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({error: 'Invalid status value.'});
+    return;
+  }
+  if (req.user?.id === req.params.id && !parsed.data.active) {
+    res.status(400).json({error: 'You cannot deactivate your own active administrator account.'});
+    return;
+  }
+  const users = getUsers();
+  const idx = users.findIndex((u) => u.id === req.params.id);
+  if (idx === -1) {
+    res.status(404).json({error: 'User not found.'});
