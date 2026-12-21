@@ -119,3 +119,64 @@ export interface Attempt {
   passed: boolean;
   gradedBy?: string;
   gradedAt?: string;
+  overallFeedback?: string;
+}
+
+export interface AttemptView extends Attempt {
+  examTitle?: string;
+  subjectName?: string;
+  studentName?: string;
+  studentCode?: string;
+  className?: string;
+  passingMarks?: number;
+  resultsPublished?: boolean;
+  questions?: Array<Question | StudentQuestion>;
+}
+
+export interface ActivityLog {
+  id: string;
+  actorId: string;
+  actorName: string;
+  actorRole: UserRole | 'system';
+  action: string;
+  target: string;
+  timestamp: string;
+}
+
+export interface InstitutionSettings {
+  institutionName: string;
+  tagline: string;
+  academicYear: string;
+  contactEmail: string;
+  address: string;
+  examRules: string;
+  defaultPassingPercent: number;
+  allowSelfRegistration: boolean;
+  lateSubmissionGraceSeconds: number;
+}
+
+export interface DashboardSummary {
+  totalStudents: number;
+  totalTeachers: number;
+  totalExams: number;
+  upcomingExams: number;
+  activeExams: number;
+  completedExams: number;
+  totalQuestions: number;
+  pendingGrading: number;
+  averagePerformance: number;
+  passRate: number;
+  recentActivity: ActivityLog[];
+  subjectBreakdown: Array<{
+    subjectId: string;
+    subjectName: string;
+    subjectCode: string;
+    examCount: number;
+    attemptCount: number;
+    averagePercentage: number;
+    passRate: number;
+  }>;
+  upcomingList: Exam[];
+}
+
+export interface ReportData {
