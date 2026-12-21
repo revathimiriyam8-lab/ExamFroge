@@ -413,3 +413,87 @@ router.post('/classes', requireRole('admin'), (req: AuthedRequest, res) => {
     res.status(400).json({error: 'Invalid class fields.'});
     return;
   }
+  const classes = readJson<AcademicClass[]>('classes', []);
+  const cls: AcademicClass = {id: makeId('cls'), ...parsed.data};
+  classes.push(cls);
+  writeJson('classes', classes);
+  if (req.user) logActivity(req.user, 'Added academic class', cls.name);
+  res.status(201).json({academicClass: cls});
+});
+
+router.delete('/classes/:id', requireRole('admin'), (req: AuthedRequest, res) => {
+  const classes = readJson<AcademicClass[]>('classes', []);
+  const target = classes.find((c) => c.id === req.params.id);
+  if (!target) {
+    res.status(404).json({error: 'Class not found.'});
+    return;
+  }
+  writeJson('classes', classes.filter((c) => c.id !== target.id));
+  if (req.user) logActivity(req.user, 'Deleted academic class', target.name);
+  res.json({ok: true});
+});
+
+router.get('/backup', requireRole('admin'), (req: AuthedRequest, res) => {
+  const payload = {
+    version: '1.0',
+    exportedAt: new Date().toISOString(),
+    data: {
+      subjects: readJson<Subject[]>('subjects', []),
+      classes: readJson<AcademicClass[]>('classes', []),
+      questions: readJson<Question[]>('questions', []),
+      exams: readJson<Exam[]>('exams', []),
+      attempts: readJson<Attempt[]>('attempts', []),
+      settings: readJson<InstitutionSettings>('settings', {
+        institutionName: 'ExamForge',
+        tagline: '',
+        academicYear: '2026–2027',
+        contactEmail: 'registrar@alderbridge.edu',
+        address: '',
+        examRules: '',
+        defaultPassingPercent: 40,
+        allowSelfRegistration: true,
+        lateSubmissionGraceSeconds: 15,
+      }),
+      activity: readJson<ActivityLog[]>('activity', []),
+      users: getUsers().map(toPublicUser),
+    },
+  };
+  if (req.user) logActivity(req.user, 'Exported JSON backup', 'Full system snapshot');
+  res.setHeader('Content-Type', 'application/json');
+  res.setHeader('Content-Disposition', 'attachment; filename="examforge-backup.json"');
+  res.send(JSON.stringify(payload, null, 2));
+});
+
+const restoreSchema = z.object({
+  data: z.object({
+    subjects: z.array(z.record(z.string(), z.unknown())).optional(),
+    classes: z.array(z.record(z.string(), z.unknown())).optional(),
+    questions: z.array(z.record(z.string(), z.unknown())).optional(),
+    exams: z.array(z.record(z.string(), z.unknown())).optional(),
+    attempts: z.array(z.record(z.string(), z.unknown())).optional(),
+    settings: z.record(z.string(), z.unknown()).optional(),
+  }),
+});
+
+router.post('/restore', requireRole('admin'), (req: AuthedRequest, res) => {
+  const parsed = restoreSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({error: 'Invalid backup JSON structure. Please select a valid ExamForge backup file.'});
+    return;
+  }
+  const {data} = parsed.data;
+  if (Array.isArray(data.subjects)) writeJson('subjects', data.subjects);
+  if (Array.isArray(data.classes)) writeJson('classes', data.classes);
+  if (Array.isArray(data.questions)) writeJson('questions', data.questions);
+  if (Array.isArray(data.exams)) writeJson('exams', data.exams);
+  if (Array.isArray(data.attempts)) writeJson('attempts', data.attempts);
+  if (data.settings && typeof data.settings === 'object') {
+    const existing = readJson<Record<string, unknown>>('settings', {});
+    writeJson('settings', {...existing, ...data.settings});
+  }
+  if (req.user) logActivity(req.user, 'Restored data from JSON backup', 'Academic datasets updated');
+  res.json({ok: true, message: 'Backup restored successfully. User credentials remain protected.'});
+});
+
+export default router;
+
