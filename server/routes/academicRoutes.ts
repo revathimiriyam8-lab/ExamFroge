@@ -132,3 +132,70 @@ const examSchema = z.object({
   passingMarks: z.number().min(0),
   startDate: z.string().min(1),
   endDate: z.string().min(1),
+  questionIds: z.array(z.string()).min(1),
+  assignedClassIds: z.array(z.string()).default([]),
+  assignedStudentIds: z.array(z.string()).default([]),
+  randomizeQuestions: z.boolean().default(false),
+  status: z.enum(['draft', 'published', 'archived']).default('draft'),
+  resultsPublished: z.boolean().default(false),
+});
+
+router.get('/exams', requireRole('admin', 'teacher'), (_req, res) => {
+  const exams = readJson<Exam[]>('exams', []);
+  const subjects = readJson<Subject[]>('subjects', []);
+  const subjectMap = new Map(subjects.map((s) => [s.id, s]));
+  const enriched = exams
+    .map((e) => ({
+      ...e,
+      subjectName: subjectMap.get(e.subjectId)?.name || 'General',
+      windowState: getExamWindowState(e),
+    }))
+    .sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime());
+  res.json({exams: enriched});
+});
+
+router.get('/exams/:id/preview', requireRole('admin', 'teacher'), (req, res) => {
+  const exam = readJson<Exam[]>('exams', []).find((e) => e.id === req.params.id);
+  if (!exam) {
+    res.status(404).json({error: 'Examination not found.'});
+    return;
+  }
+  const qMap = new Map(readJson<Question[]>('questions', []).map((q) => [q.id, q]));
+  const questions = exam.questionIds.map((id) => qMap.get(id)).filter((q): q is Question => Boolean(q));
+  res.json({exam, questions});
+});
+
+router.post('/exams', requireRole('admin', 'teacher'), (req: AuthedRequest, res) => {
+  if (req.user?.role === 'teacher' && req.user.canCreateExams === false) {
+    res.status(403).json({error: 'Your account does not currently have exam creation permission.'});
+    return;
+  }
+  const parsed = examSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({error: 'Please check exam title, schedule, duration, and selected questions.'});
+    return;
+  }
+  const data = parsed.data;
+  if (new Date(data.endDate).getTime() <= new Date(data.startDate).getTime()) {
+    res.status(400).json({error: 'End date must be after start date.'});
+    return;
+  }
+  const qMap = new Map(readJson<Question[]>('questions', []).map((q) => [q.id, q]));
+  const validQuestionIds = data.questionIds.filter((id) => qMap.has(id));
+  if (validQuestionIds.length === 0) {
+    res.status(400).json({error: 'Select at least one valid question from the question bank.'});
+    return;
+  }
+  const totalMarks = Math.round(
+    validQuestionIds.reduce((sum, id) => sum + (qMap.get(id)?.marks || 0), 0) * 100,
+  ) / 100;
+
+  if (data.passingMarks > totalMarks) {
+    res.status(400).json({error: 'Passing marks cannot exceed total marks.'});
+    return;
+  }
+
+  const now = new Date().toISOString();
+  const exam: Exam = {
+    id: makeId('exm'),
+    ...data,
