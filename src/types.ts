@@ -58,3 +58,64 @@ export interface Question {
   updatedAt: string;
 }
 
+export interface StudentQuestion {
+  id: string;
+  subjectId: string;
+  topic: string;
+  type: QuestionType;
+  difficulty: Difficulty;
+  marks: number;
+  text: string;
+  options?: string[];
+}
+
+export interface Exam {
+  id: string;
+  title: string;
+  subjectId: string;
+  description: string;
+  instructions: string;
+  durationMinutes: number;
+  totalMarks: number;
+  passingMarks: number;
+  startDate: string;
+  endDate: string;
+  questionIds: string[];
+  assignedClassIds: string[];
+  assignedStudentIds: string[];
+  randomizeQuestions: boolean;
+  status: ExamStatus;
+  resultsPublished: boolean;
+  createdBy: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AnswerEntry {
+  questionId: string;
+  response: string;
+  autoMarks?: number;
+  manualMarks?: number;
+  awardedMarks?: number;
+  feedback?: string;
+  needsReview: boolean;
+  savedAt: string;
+}
+
+export interface Attempt {
+  id: string;
+  examId: string;
+  studentId: string;
+  questionOrder: string[];
+  answers: Record<string, AnswerEntry>;
+  startedAt: string;
+  expiresAt: string;
+  submittedAt?: string;
+  autoSubmitted?: boolean;
+  status: AttemptStatus;
+  marksObtained: number;
+  totalMarks: number;
+  percentage: number;
+  passed: boolean;
+  gradedBy?: string;
+  gradedAt?: string;
