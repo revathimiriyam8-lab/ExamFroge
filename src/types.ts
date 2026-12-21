@@ -180,3 +180,64 @@ export interface DashboardSummary {
 }
 
 export interface ReportData {
+  generatedAt: string;
+  summary: {
+    totalAttempts: number;
+    averagePercentage: number;
+    passRate: number;
+    highestScore: number;
+    lowestScore: number;
+  };
+  subjectPerformance: Array<{
+    subjectId: string;
+    subjectName: string;
+    code: string;
+    attempts: number;
+    averageMarks: number;
+    averagePercentage: number;
+    passPercentage: number;
+  }>;
+  classPerformance: Array<{
+    classId: string;
+    className: string;
+    course: string;
+    students: number;
+    attempts: number;
+    averagePercentage: number;
+    passPercentage: number;
+  }>;
+  studentRankings: Array<{
+    rank: number;
+    studentId: string;
+    studentCode: string;
+    name: string;
+    className: string;
+    examsTaken: number;
+    totalMarksObtained: number;
+    totalMarksPossible: number;
+    averagePercentage: number;
+    passedCount: number;
+  }>;
+  difficultyAnalysis: Array<{
+    difficulty: Difficulty;
+    questionCount: number;
+    responsesEvaluated: number;
+    averageAccuracy: number;
+  }>;
+  examSummaries: Array<{
+    examId: string;
+    title: string;
+    subjectName: string;
+    attempts: number;
+    averagePercentage: number;
+    passPercentage: number;
+    highest: number;
+    lowest: number;
+  }>;
+}
+
+export interface AuthResponse {
+  token: string;
+  user: UserPublic;
+}
+
