@@ -403,3 +403,85 @@ router.get('/attempts/:id/detail', requireRole('admin', 'teacher', 'student'), (
     attempt: {
       ...attempt,
       examTitle: exam.title,
+      subjectName: subject?.name || 'General',
+      studentName: stu?.name || 'Student',
+      studentCode: stu?.studentId || '—',
+      passingMarks: exam.passingMarks,
+      resultsPublished: exam.resultsPublished,
+      questions: orderedQuestions,
+    },
+  });
+});
+
+router.post('/attempts/:id/grade', requireRole('admin', 'teacher'), (req: AuthedRequest, res) => {
+  const schema = z.object({
+    grades: z.record(
+      z.string(),
+      z.object({
+        marks: z.number().min(0),
+        feedback: z.string().max(1000).optional(),
+      }),
+    ),
+    overallFeedback: z.string().max(2000).default(''),
+  });
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({error: 'Invalid grading values.'});
+    return;
+  }
+
+  const attempts = readJson<Attempt[]>('attempts', []);
+  const idx = attempts.findIndex((a) => a.id === req.params.id);
+  if (idx === -1) {
+    res.status(404).json({error: 'Attempt not found.'});
+    return;
+  }
+  const exam = readJson<Exam[]>('exams', []).find((e) => e.id === attempts[idx].examId);
+  if (!exam) {
+    res.status(404).json({error: 'Associated examination not found.'});
+    return;
+  }
+
+  const qMap = new Map(readJson<Question[]>('questions', []).map((q) => [q.id, q]));
+  const updated = applyManualGrading(
+    attempts[idx],
+    exam,
+    qMap,
+    parsed.data.grades,
+    parsed.data.overallFeedback,
+    req.user!.id,
+  );
+  attempts[idx] = updated;
+  writeJson('attempts', attempts);
+
+  if (req.user) logActivity(req.user, `Graded submission (${updated.percentage}%)`, exam.title);
+  res.json({attempt: updated});
+});
+
+// ---- Reports & Analytics ----
+router.get('/reports', requireRole('admin', 'teacher'), (req, res) => {
+  const subjectId = String(req.query.subjectId || '').trim() || undefined;
+  const classId = String(req.query.classId || '').trim() || undefined;
+  res.json(buildReportData({subjectId, classId}));
+});
+
+router.get('/reports/export', requireRole('admin', 'teacher'), (req, res) => {
+  const format = String(req.query.format || 'csv').toLowerCase();
+  const subjectId = String(req.query.subjectId || '').trim() || undefined;
+  const classId = String(req.query.classId || '').trim() || undefined;
+  const report = buildReportData({subjectId, classId});
+
+  if (format === 'json') {
+    res.setHeader('Content-Type', 'application/json');
+    res.setHeader('Content-Disposition', 'attachment; filename="examforge-report.json"');
+    res.send(JSON.stringify(report, null, 2));
+    return;
+  }
+
+  res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+  res.setHeader('Content-Disposition', 'attachment; filename="examforge-report.csv"');
+  res.send(reportToCsv(report));
+});
+
+export default router;
+
