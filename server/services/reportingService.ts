@@ -221,3 +221,78 @@ export function buildReportData(filters?: {subjectId?: string; classId?: string}
     for (const attempt of gradedAttempts) {
       for (const [qId, ans] of Object.entries(attempt.answers)) {
         const q = qMap.get(qId);
+        if (!q || q.marks <= 0) continue;
+        const awarded = ans.awardedMarks ?? ans.autoMarks ?? 0;
+        responsesEvaluated += 1;
+        totalRatio += awarded / q.marks;
+      }
+    }
+
+    return {
+      difficulty,
+      questionCount: dQuestions.length,
+      responsesEvaluated,
+      averageAccuracy: responsesEvaluated > 0 ? round1((totalRatio / responsesEvaluated) * 100) : 0,
+    };
+  });
+
+  const examSummaries = exams
+    .filter((e) => !filters?.subjectId || e.subjectId === filters.subjectId)
+    .map((exam) => {
+      const exGraded = gradedAttempts.filter((a) => a.examId === exam.id);
+      const scores = exGraded.map((a) => a.percentage);
+      return {
+        examId: exam.id,
+        title: exam.title,
+        subjectName: subjectMap.get(exam.subjectId)?.name || 'General',
+        attempts: exGraded.length,
+        averagePercentage:
+          scores.length > 0 ? round1(scores.reduce((s, n) => s + n, 0) / scores.length) : 0,
+        passPercentage:
+          exGraded.length > 0
+            ? round1((exGraded.filter((a) => a.passed).length / exGraded.length) * 100)
+            : 0,
+        highest: scores.length > 0 ? round1(Math.max(...scores)) : 0,
+        lowest: scores.length > 0 ? round1(Math.min(...scores)) : 0,
+      };
+    });
+
+  return {
+    generatedAt: new Date().toISOString(),
+    summary,
+    subjectPerformance,
+    classPerformance,
+    studentRankings: rankingsRaw,
+    difficultyAnalysis,
+    examSummaries,
+  };
+}
+
+function csvCell(value: string | number | boolean | null | undefined): string {
+  const raw = String(value ?? '');
+  const safe = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
+  return `"${safe.replace(/"/g, '""')}"`;
+}
+
+export function reportToCsv(report: ReportData): string {
+  const lines: string[] = [];
+  lines.push(['Section', 'Label', 'Secondary', 'Count / Attempts', 'Average %', 'Pass %', 'Marks / Detail'].map(csvCell).join(','));
+
+  for (const s of report.subjectPerformance) {
+    lines.push(['Subject', s.subjectName, s.code, s.attempts, s.averagePercentage, s.passPercentage, s.averageMarks].map(csvCell).join(','));
+  }
+  for (const c of report.classPerformance) {
+    lines.push(['Class', c.className, c.course, c.attempts, c.averagePercentage, c.passPercentage, `${c.students} students`].map(csvCell).join(','));
+  }
+  for (const r of report.studentRankings) {
+    lines.push([`Rank #${r.rank}`, r.name, r.className, r.examsTaken, r.averagePercentage, '', `${r.totalMarksObtained}/${r.totalMarksPossible}`].map(csvCell).join(','));
+  }
+  for (const d of report.difficultyAnalysis) {
+    lines.push(['Difficulty', d.difficulty, `${d.questionCount} questions`, d.responsesEvaluated, d.averageAccuracy, '', 'Accuracy %'].map(csvCell).join(','));
+  }
+  for (const e of report.examSummaries) {
+    lines.push(['Exam', e.title, e.subjectName, e.attempts, e.averagePercentage, e.passPercentage, `High ${e.highest}% / Low ${e.lowest}%`].map(csvCell).join(','));
+  }
+  return lines.join('\r\n');
+}
+
