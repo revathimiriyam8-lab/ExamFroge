@@ -41,3 +41,46 @@
   }
 
   h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  button, a, input, select, textarea {
+    outline-color: var(--color-forge-500);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+.exam-surface {
+  background-color: #FFFFFF;
+  border: 1px solid #E6DCD0;
+}
+
+.exam-input {
+  width: 100%;
+  border-radius: 0.5rem;
+  border: 1px solid #D2C4B4;
+  background-color: #FFFFFF;
+  padding: 0.55rem 0.75rem;
+  font-size: 0.875rem;
+  color: #1F131D;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.exam-input:focus {
+  outline: none;
+  border-color: #C2410C;
+  box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.14);
+}
+
