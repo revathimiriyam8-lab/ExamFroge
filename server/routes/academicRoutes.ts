@@ -199,3 +199,70 @@ router.post('/exams', requireRole('admin', 'teacher'), (req: AuthedRequest, res)
   const exam: Exam = {
     id: makeId('exm'),
     ...data,
+    questionIds: validQuestionIds,
+    totalMarks,
+    createdBy: req.user!.id,
+    createdAt: now,
+    updatedAt: now,
+  };
+  const exams = readJson<Exam[]>('exams', []);
+  exams.unshift(exam);
+  writeJson('exams', exams);
+  if (req.user) logActivity(req.user, `Created ${exam.status} examination`, exam.title);
+  res.status(201).json({exam});
+});
+
+router.put('/exams/:id', requireRole('admin', 'teacher'), (req: AuthedRequest, res) => {
+  const parsed = examSchema.partial().safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({error: 'Invalid exam update fields.'});
+    return;
+  }
+  const exams = readJson<Exam[]>('exams', []);
+  const idx = exams.findIndex((e) => e.id === req.params.id);
+  if (idx === -1) {
+    res.status(404).json({error: 'Examination not found.'});
+    return;
+  }
+  const existing = exams[idx];
+  const nextStart = parsed.data.startDate ?? existing.startDate;
+  const nextEnd = parsed.data.endDate ?? existing.endDate;
+  if (new Date(nextEnd).getTime() <= new Date(nextStart).getTime()) {
+    res.status(400).json({error: 'End date must be after start date.'});
+    return;
+  }
+
+  const qMap = new Map(readJson<Question[]>('questions', []).map((q) => [q.id, q]));
+  const nextQIds = (parsed.data.questionIds ?? existing.questionIds).filter((id) => qMap.has(id));
+  const totalMarks = Math.round(
+    nextQIds.reduce((sum, id) => sum + (qMap.get(id)?.marks || 0), 0) * 100,
+  ) / 100;
+
+  const nextPassing = parsed.data.passingMarks ?? existing.passingMarks;
+  exams[idx] = {
+    ...existing,
+    ...parsed.data,
+    questionIds: nextQIds.length > 0 ? nextQIds : existing.questionIds,
+    totalMarks: nextQIds.length > 0 ? totalMarks : existing.totalMarks,
+    passingMarks: Math.min(nextPassing, nextQIds.length > 0 ? totalMarks : existing.totalMarks),
+    updatedAt: new Date().toISOString(),
+  };
+  writeJson('exams', exams);
+  if (req.user) logActivity(req.user, 'Updated examination', exams[idx].title);
+  res.json({exam: exams[idx]});
+});
+
+router.delete('/exams/:id', requireRole('admin', 'teacher'), (req: AuthedRequest, res) => {
+  const exams = readJson<Exam[]>('exams', []);
+  const target = exams.find((e) => e.id === req.params.id);
+  if (!target) {
+    res.status(404).json({error: 'Examination not found.'});
+    return;
+  }
+  writeJson('exams', exams.filter((e) => e.id !== target.id));
+  if (req.user) logActivity(req.user, 'Deleted examination', target.title);
+  res.json({ok: true});
+});
+
+export default router;
+
