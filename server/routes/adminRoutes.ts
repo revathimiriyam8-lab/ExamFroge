@@ -164,3 +164,86 @@ router.put('/students/:id', requireRole('admin'), (req: AuthedRequest, res) => {
     classId: parsed.data.classId ?? target.classId,
     course: parsed.data.course ?? target.course,
     enrollmentYear: parsed.data.enrollmentYear ?? target.enrollmentYear,
+    phone: parsed.data.phone ?? target.phone,
+    active: parsed.data.active ?? target.active,
+    passwordHash: parsed.data.password ? hashPassword(parsed.data.password) : target.passwordHash,
+  };
+  if (parsed.data.active === false) revokeSessionsForUser(target.id);
+  saveUsers(users);
+  if (req.user) logActivity(req.user, 'Updated student record', users[idx].name);
+  res.json({student: toPublicUser(users[idx])});
+});
+
+router.delete('/students/:id', requireRole('admin'), (req: AuthedRequest, res) => {
+  const users = getUsers();
+  const target = users.find((u) => u.id === req.params.id && u.role === 'student');
+  if (!target) {
+    res.status(404).json({error: 'Student not found.'});
+    return;
+  }
+  saveUsers(users.filter((u) => u.id !== target.id));
+  revokeSessionsForUser(target.id);
+  if (req.user) logActivity(req.user, 'Removed student record', target.name);
+  res.json({ok: true});
+});
+
+router.get('/students/:id/history', requireRole('admin', 'teacher'), (req, res) => {
+  const attempts = readJson<Attempt[]>('attempts', []).filter((a) => a.studentId === req.params.id);
+  const exams = readJson<Exam[]>('exams', []);
+  const subjects = readJson<Subject[]>('subjects', []);
+  const examMap = new Map(exams.map((e) => [e.id, e]));
+  const subjectMap = new Map(subjects.map((s) => [s.id, s]));
+
+  const history = attempts
+    .map((a) => {
+      const exam = examMap.get(a.examId);
+      return {
+        ...a,
+        examTitle: exam?.title || 'Deleted Exam',
+        subjectName: subjectMap.get(exam?.subjectId || '')?.name || 'General',
+        passingMarks: exam?.passingMarks ?? 0,
+      };
+    })
+    .sort((a, b) => new Date(b.startedAt).getTime() - new Date(a.startedAt).getTime());
+
+  res.json({history});
+});
+
+const teacherSchema = z.object({
+  name: z.string().trim().min(2).max(100),
+  email: z.string().trim().email().max(120),
+  password: z.string().min(6).max(128).optional(),
+  teacherCode: z.string().trim().max(40).optional(),
+  department: z.string().trim().max(100).optional(),
+  subjectIds: z.array(z.string()).optional(),
+  classIds: z.array(z.string()).optional(),
+  canCreateExams: z.boolean().optional(),
+  active: z.boolean().optional(),
+});
+
+router.get('/teachers', requireRole('admin', 'teacher'), (_req, res) => {
+  const exams = readJson<Exam[]>('exams', []);
+  const questions = readJson<Question[]>('questions', []);
+  const teachers = getUsers()
+    .filter((u) => u.role === 'teacher')
+    .map((u) => ({
+      ...toPublicUser(u),
+      examsCreated: exams.filter((e) => e.createdBy === u.id).length,
+      questionsCreated: questions.filter((q) => q.createdBy === u.id).length,
+    }));
+  res.json({teachers});
+});
+
+router.post('/teachers', requireRole('admin'), (req: AuthedRequest, res) => {
+  const parsed = teacherSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({error: 'Invalid teacher profile details.'});
+    return;
+  }
+  const users = getUsers();
+  const email = parsed.data.email.toLowerCase();
+  if (users.some((u) => u.email.toLowerCase() === email)) {
+    res.status(409).json({error: 'A user with this email already exists.'});
+    return;
+  }
+  const count = users.filter((u) => u.role === 'teacher').length + 1;
