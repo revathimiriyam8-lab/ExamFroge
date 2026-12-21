@@ -72,3 +72,78 @@ export function buildDashboardSummary(): DashboardSummary {
     };
   });
 
+  const upcomingList = exams
+    .filter((e) => {
+      const s = getExamWindowState(e, nowMs);
+      return s === 'upcoming' || s === 'active';
+    })
+    .sort((a, b) => new Date(a.startDate).getTime() - new Date(b.startDate).getTime())
+    .slice(0, 5);
+
+  return {
+    totalStudents: students.length,
+    totalTeachers: teachers.length,
+    totalExams: exams.length,
+    upcomingExams,
+    activeExams,
+    completedExams,
+    totalQuestions: questions.length,
+    pendingGrading,
+    averagePerformance: avgPerf,
+    passRate,
+    recentActivity: activity.slice(0, 10),
+    subjectBreakdown,
+    upcomingList,
+  };
+}
+
+export function buildReportData(filters?: {subjectId?: string; classId?: string}): ReportData {
+  const users = getUsers();
+  const students = users.filter((u) => u.role === 'student');
+  const subjects = readJson<Subject[]>('subjects', []);
+  const classes = readJson<AcademicClass[]>('classes', []);
+  const questions = readJson<Question[]>('questions', []);
+  const exams = readJson<Exam[]>('exams', []);
+  const allAttempts = readJson<Attempt[]>('attempts', []);
+
+  const subjectMap = new Map(subjects.map((s) => [s.id, s]));
+  const classMap = new Map(classes.map((c) => [c.id, c]));
+  const examMap = new Map(exams.map((e) => [e.id, e]));
+  const studentMap = new Map(students.map((s) => [s.id, s]));
+
+  const filteredAttempts = allAttempts.filter((a) => {
+    if (a.status !== 'graded' && a.status !== 'submitted') return false;
+    const exam = examMap.get(a.examId);
+    const student = studentMap.get(a.studentId);
+    if (!exam || !student) return false;
+    if (filters?.subjectId && exam.subjectId !== filters.subjectId) return false;
+    if (filters?.classId && student.classId !== filters.classId) return false;
+    return true;
+  });
+
+  const gradedAttempts = filteredAttempts.filter((a) => a.status === 'graded');
+  const percentages = gradedAttempts.map((a) => a.percentage);
+
+  const summary = {
+    totalAttempts: filteredAttempts.length,
+    averagePercentage:
+      percentages.length > 0 ? round1(percentages.reduce((s, n) => s + n, 0) / percentages.length) : 0,
+    passRate:
+      gradedAttempts.length > 0
+        ? round1((gradedAttempts.filter((a) => a.passed).length / gradedAttempts.length) * 100)
+        : 0,
+    highestScore: percentages.length > 0 ? round1(Math.max(...percentages)) : 0,
+    lowestScore: percentages.length > 0 ? round1(Math.min(...percentages)) : 0,
+  };
+
+  const subjectPerformance = subjects
+    .filter((s) => !filters?.subjectId || s.id === filters.subjectId)
+    .map((subject) => {
+      const subGraded = gradedAttempts.filter((a) => examMap.get(a.examId)?.subjectId === subject.id);
+      return {
+        subjectId: subject.id,
+        subjectName: subject.name,
+        code: subject.code,
+        attempts: subGraded.length,
+        averageMarks:
+          subGraded.length > 0
