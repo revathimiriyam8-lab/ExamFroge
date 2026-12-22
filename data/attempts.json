@@ -335,3 +335,87 @@
     "expiresAt": "2026-12-15T14:35:00.000Z",
     "submittedAt": "2026-12-15T14:18:00.000Z",
     "autoSubmitted": false,
+    "status": "graded",
+    "marksObtained": 4.5,
+    "totalMarks": 12,
+    "percentage": 37.5,
+    "passed": false,
+    "gradedBy": "usr_tch_2",
+    "gradedAt": "2026-12-16T16:00:00.000Z"
+  },
+  {
+    "id": "att_7",
+    "examId": "exm_hist_done",
+    "studentId": "usr_stu_6",
+    "questionOrder": [
+      "q_hist_1",
+      "q_hist_2",
+      "q_hist_3",
+      "q_hist_4"
+    ],
+    "answers": {
+      "q_hist_1": {
+        "questionId": "q_hist_1",
+        "response": "Silk Road",
+        "autoMarks": 2,
+        "awardedMarks": 2,
+        "needsReview": false,
+        "savedAt": "2026-12-17T13:03:00.000Z"
+      },
+      "q_hist_2": {
+        "questionId": "q_hist_2",
+        "response": "True",
+        "autoMarks": 2,
+        "awardedMarks": 2,
+        "needsReview": false,
+        "savedAt": "2026-12-17T13:05:00.000Z"
+      },
+      "q_hist_3": {
+        "questionId": "q_hist_3",
+        "response": "A census ledger from 1871 is primary; a scholarly essay interpreting population shifts from it is secondary.",
+        "manualMarks": 4,
+        "awardedMarks": 4,
+        "feedback": "Exemplary answer.",
+        "needsReview": false,
+        "savedAt": "2026-12-17T13:10:00.000Z"
+      },
+      "q_hist_4": {
+        "questionId": "q_hist_4",
+        "response": "United Nations",
+        "autoMarks": 2,
+        "awardedMarks": 2,
+        "needsReview": false,
+        "savedAt": "2026-12-17T13:12:00.000Z"
+      }
+    },
+    "startedAt": "2026-12-17T13:00:00.000Z",
+    "expiresAt": "2026-12-17T13:30:00.000Z",
+    "submittedAt": "2026-12-17T13:13:00.000Z",
+    "autoSubmitted": false,
+    "status": "graded",
+    "marksObtained": 10,
+    "totalMarks": 10,
+    "percentage": 100,
+    "passed": true,
+    "gradedBy": "usr_tch_3",
+    "gradedAt": "2026-12-18T11:00:00.000Z"
+  },
+  {
+    "id": "att_8",
+    "examId": "exm_cs_live",
+    "studentId": "usr_stu_8",
+    "questionOrder": [
+      "q_cs_1",
+      "q_cs_2",
+      "q_cs_3",
+      "q_cs_4",
+      "q_cs_6",
+      "q_cs_5",
+      "q_cs_7"
+    ],
+    "answers": {
+      "q_cs_1": {
+        "questionId": "q_cs_1",
+        "response": "Stack",
+        "autoMarks": 2,
+        "awardedMarks": 2,
