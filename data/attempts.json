@@ -1,0 +1,84 @@
+[
+  {
+    "id": "att_1",
+    "examId": "exm_hist_done",
+    "studentId": "usr_stu_1",
+    "questionOrder": [
+      "q_hist_1",
+      "q_hist_2",
+      "q_hist_3",
+      "q_hist_4"
+    ],
+    "answers": {
+      "q_hist_1": {
+        "questionId": "q_hist_1",
+        "response": "Silk Road",
+        "autoMarks": 2,
+        "awardedMarks": 2,
+        "needsReview": false,
+        "savedAt": "2026-12-16T10:05:00.000Z"
+      },
+      "q_hist_2": {
+        "questionId": "q_hist_2",
+        "response": "True",
+        "autoMarks": 2,
+        "awardedMarks": 2,
+        "needsReview": false,
+        "savedAt": "2026-12-16T10:08:00.000Z"
+      },
+      "q_hist_3": {
+        "questionId": "q_hist_3",
+        "response": "A primary source is created during the historical event, such as an 1848 letter from a factory worker, whereas a secondary source is a later textbook analyzing it.",
+        "manualMarks": 3.5,
+        "awardedMarks": 3.5,
+        "feedback": "Clear distinction with a fitting historical example.",
+        "needsReview": false,
+        "savedAt": "2026-12-16T10:14:00.000Z"
+      },
+      "q_hist_4": {
+        "questionId": "q_hist_4",
+        "response": "United Nations",
+        "autoMarks": 2,
+        "awardedMarks": 2,
+        "needsReview": false,
+        "savedAt": "2026-12-16T10:16:00.000Z"
+      }
+    },
+    "startedAt": "2026-12-16T10:00:00.000Z",
+    "expiresAt": "2026-12-16T10:30:00.000Z",
+    "submittedAt": "2026-12-16T10:18:00.000Z",
+    "autoSubmitted": false,
+    "status": "graded",
+    "marksObtained": 9.5,
+    "totalMarks": 10,
+    "percentage": 95,
+    "passed": true,
+    "gradedBy": "usr_tch_3",
+    "gradedAt": "2026-12-17T15:00:00.000Z",
+    "overallFeedback": "Excellent analytical clarity and factual precision."
+  },
+  {
+    "id": "att_2",
+    "examId": "exm_hist_done",
+    "studentId": "usr_stu_2",
+    "questionOrder": [
+      "q_hist_1",
+      "q_hist_2",
+      "q_hist_3",
+      "q_hist_4"
+    ],
+    "answers": {
+      "q_hist_1": {
+        "questionId": "q_hist_1",
+        "response": "Silk Road",
+        "autoMarks": 2,
+        "awardedMarks": 2,
+        "needsReview": false,
+        "savedAt": "2026-12-16T11:05:00.000Z"
+      },
+      "q_hist_2": {
+        "questionId": "q_hist_2",
+        "response": "True",
+        "autoMarks": 2,
+        "awardedMarks": 2,
+        "needsReview": false,
