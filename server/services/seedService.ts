@@ -883,3 +883,102 @@ export function seedIfEmpty(): void {
       studentId: 'usr_stu_3',
       questionOrder: ['q_math_1', 'q_math_2', 'q_math_3', 'q_math_4'],
       answers: {
+        q_math_1: {questionId: 'q_math_1', response: 'Singular (non-invertible)', autoMarks: 2, awardedMarks: 2, needsReview: false, savedAt: isoOffsetDays(-1, 14, 3)},
+        q_math_2: {questionId: 'q_math_2', response: 'P(A) * P(B)', autoMarks: 3, awardedMarks: 3, needsReview: false, savedAt: isoOffsetDays(-1, 14, 6)},
+        q_math_3: {questionId: 'q_math_3', response: 'True', autoMarks: 2, awardedMarks: 2, needsReview: false, savedAt: isoOffsetDays(-1, 14, 9)},
+        q_math_4: {questionId: 'q_math_4', response: '3', autoMarks: 0, awardedMarks: 0, needsReview: false, savedAt: isoOffsetDays(-1, 14, 12)},
+      },
+      startedAt: isoOffsetDays(-1, 14, 0),
+      expiresAt: isoOffsetDays(-1, 14, 20),
+      submittedAt: isoOffsetDays(-1, 14, 13),
+      autoSubmitted: false,
+      status: 'graded',
+      marksObtained: 7,
+      totalMarks: 10,
+      percentage: 70,
+      passed: true,
+      gradedAt: isoOffsetDays(-1, 14, 13),
+    },
+  ];
+
+  const settings: InstitutionSettings = {
+    institutionName: 'Alderbridge Institute of Arts & Sciences',
+    tagline: 'Structured academic evaluation for schools, colleges, and faculty teams.',
+    academicYear: '2026–2027',
+    contactEmail: 'registrar@alderbridge.edu',
+    address: '420 Collegiate Avenue, West Quadrangle',
+    examRules:
+      'Candidates must begin within the published examination window. Answers are saved continuously to the server session and locked automatically when the countdown expires. All objective questions are evaluated immediately; subjective responses are reviewed by assigned faculty before final transcripts are published.',
+    defaultPassingPercent: 40,
+    allowSelfRegistration: true,
+    lateSubmissionGraceSeconds: 15,
+  };
+
+  const activity: ActivityLog[] = [
+    {
+      id: 'act_1',
+      actorId: 'usr_stu_8',
+      actorName: 'Isabella Morales',
+      actorRole: 'student',
+      action: 'Submitted examination awaiting faculty grading',
+      target: 'Data Structures & Algorithms — Live Midterm',
+      timestamp: isoOffsetDays(0, 8, 31),
+    },
+    {
+      id: 'act_2',
+      actorId: 'usr_stu_3',
+      actorName: 'Marcus Chen',
+      actorRole: 'student',
+      action: 'Completed auto-graded quiz (70%)',
+      target: 'Applied Mathematics — Quick Readiness Quiz',
+      timestamp: isoOffsetDays(-1, 14, 13),
+    },
+    {
+      id: 'act_3',
+      actorId: 'usr_stu_2',
+      actorName: 'Elena Rostova',
+      actorRole: 'student',
+      action: 'Completed auto-graded quiz (100%)',
+      target: 'Applied Mathematics — Quick Readiness Quiz',
+      timestamp: isoOffsetDays(-1, 13, 14),
+    },
+    {
+      id: 'act_4',
+      actorId: 'usr_tch_1',
+      actorName: 'Prof. Julian Mercer',
+      actorRole: 'teacher',
+      action: 'Published examination schedule',
+      target: 'Data Structures & Algorithms — Live Midterm',
+      timestamp: isoOffsetDays(-2, 11, 15),
+    },
+    {
+      id: 'act_5',
+      actorId: 'usr_tch_3',
+      actorName: 'Mr. Daniel Okafor',
+      actorRole: 'teacher',
+      action: 'Published graded results',
+      target: 'World History — Trade & Modernity Assessment',
+      timestamp: isoOffsetDays(-3, 14, 30),
+    },
+    {
+      id: 'act_6',
+      actorId: 'usr_admin',
+      actorName: 'Dr. Margaret Vance',
+      actorRole: 'admin',
+      action: 'Initialized academic year configuration',
+      target: '2026–2027 Session',
+      timestamp: now,
+    },
+  ];
+
+  writeJson('subjects', subjects);
+  writeJson('classes', classes);
+  writeJson('users', demoUsers);
+  writeJson('questions', questions);
+  writeJson('exams', exams);
+  writeJson('attempts', attempts);
+  writeJson('settings', settings);
+  writeJson('activity', activity);
+  writeJson('sessions', []);
+}
+
