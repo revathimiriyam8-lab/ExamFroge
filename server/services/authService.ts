@@ -82,3 +82,46 @@ export function revokeSessionsForUser(userId: string): void {
   );
   writeJson('sessions', sessions);
 }
+
+export function resolveUserByToken(token: string): UserPublic | null {
+  if (!token) return null;
+  const now = Date.now();
+  const sessions = readJson<SessionRecord[]>('sessions', []);
+  const target = hashToken(token);
+  const session = sessions.find((s) => s.tokenHash === target && s.expiresAt > now);
+  if (!session) return null;
+  const user = getUsers().find((u) => u.id === session.userId && u.active);
+  return user ? toPublicUser(user) : null;
+}
+
+export function requireAuth(req: AuthedRequest, res: Response, next: NextFunction): void {
+  const authHeader = req.headers.authorization || '';
+  const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
+  if (!token) {
+    res.status(401).json({error: 'Authentication required. Please sign in.'});
+    return;
+  }
+  const user = resolveUserByToken(token);
+  if (!user) {
+    res.status(401).json({error: 'Session expired or invalid. Please sign in again.'});
+    return;
+  }
+  req.user = user;
+  req.sessionToken = token;
+  next();
+}
+
+export function requireRole(...roles: UserRole[]) {
+  return (req: AuthedRequest, res: Response, next: NextFunction): void => {
+    if (!req.user) {
+      res.status(401).json({error: 'Authentication required.'});
+      return;
+    }
+    if (!roles.includes(req.user.role)) {
+      res.status(403).json({error: 'You do not have permission to perform this action.'});
+      return;
+    }
+    next();
+  };
+}
+
