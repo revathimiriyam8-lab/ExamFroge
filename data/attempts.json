@@ -503,3 +503,88 @@
         "awardedMarks": 3,
         "needsReview": false,
         "savedAt": "2026-12-20T13:06:00.000Z"
+      },
+      "q_math_3": {
+        "questionId": "q_math_3",
+        "response": "True",
+        "autoMarks": 2,
+        "awardedMarks": 2,
+        "needsReview": false,
+        "savedAt": "2026-12-20T13:09:00.000Z"
+      },
+      "q_math_4": {
+        "questionId": "q_math_4",
+        "response": "1",
+        "autoMarks": 3,
+        "awardedMarks": 3,
+        "needsReview": false,
+        "savedAt": "2026-12-20T13:12:00.000Z"
+      }
+    },
+    "startedAt": "2026-12-20T13:00:00.000Z",
+    "expiresAt": "2026-12-20T13:20:00.000Z",
+    "submittedAt": "2026-12-20T13:14:00.000Z",
+    "autoSubmitted": false,
+    "status": "graded",
+    "marksObtained": 10,
+    "totalMarks": 10,
+    "percentage": 100,
+    "passed": true,
+    "gradedAt": "2026-12-20T13:14:00.000Z"
+  },
+  {
+    "id": "att_10",
+    "examId": "exm_math_live",
+    "studentId": "usr_stu_3",
+    "questionOrder": [
+      "q_math_1",
+      "q_math_2",
+      "q_math_3",
+      "q_math_4"
+    ],
+    "answers": {
+      "q_math_1": {
+        "questionId": "q_math_1",
+        "response": "Singular (non-invertible)",
+        "autoMarks": 2,
+        "awardedMarks": 2,
+        "needsReview": false,
+        "savedAt": "2026-12-20T14:03:00.000Z"
+      },
+      "q_math_2": {
+        "questionId": "q_math_2",
+        "response": "P(A) * P(B)",
+        "autoMarks": 3,
+        "awardedMarks": 3,
+        "needsReview": false,
+        "savedAt": "2026-12-20T14:06:00.000Z"
+      },
+      "q_math_3": {
+        "questionId": "q_math_3",
+        "response": "True",
+        "autoMarks": 2,
+        "awardedMarks": 2,
+        "needsReview": false,
+        "savedAt": "2026-12-20T14:09:00.000Z"
+      },
+      "q_math_4": {
+        "questionId": "q_math_4",
+        "response": "3",
+        "autoMarks": 0,
+        "awardedMarks": 0,
+        "needsReview": false,
+        "savedAt": "2026-12-20T14:12:00.000Z"
+      }
+    },
+    "startedAt": "2026-12-20T14:00:00.000Z",
+    "expiresAt": "2026-12-20T14:20:00.000Z",
+    "submittedAt": "2026-12-20T14:13:00.000Z",
+    "autoSubmitted": false,
+    "status": "graded",
+    "marksObtained": 7,
+    "totalMarks": 10,
+    "percentage": 70,
+    "passed": true,
+    "gradedAt": "2026-12-20T14:13:00.000Z"
+  }
+]
