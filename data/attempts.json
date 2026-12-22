@@ -166,3 +166,87 @@
     "status": "graded",
     "marksObtained": 3.5,
     "totalMarks": 10,
+    "percentage": 35,
+    "passed": false,
+    "gradedBy": "usr_tch_3",
+    "gradedAt": "2026-12-18T14:00:00.000Z",
+    "overallFeedback": "Review post-war international institutions before the next assessment."
+  },
+  {
+    "id": "att_4",
+    "examId": "exm_phys_done",
+    "studentId": "usr_stu_3",
+    "questionOrder": [
+      "q_phys_1",
+      "q_phys_2",
+      "q_phys_3",
+      "q_phys_4"
+    ],
+    "answers": {
+      "q_phys_1": {
+        "questionId": "q_phys_1",
+        "response": "Second Law",
+        "autoMarks": 2,
+        "awardedMarks": 2,
+        "needsReview": false,
+        "savedAt": "2026-12-14T09:05:00.000Z"
+      },
+      "q_phys_2": {
+        "questionId": "q_phys_2",
+        "response": "True",
+        "autoMarks": 2,
+        "awardedMarks": 2,
+        "needsReview": false,
+        "savedAt": "2026-12-14T09:10:00.000Z"
+      },
+      "q_phys_3": {
+        "questionId": "q_phys_3",
+        "response": "f",
+        "autoMarks": 3,
+        "awardedMarks": 3,
+        "needsReview": false,
+        "savedAt": "2026-12-14T09:14:00.000Z"
+      },
+      "q_phys_4": {
+        "questionId": "q_phys_4",
+        "response": "Classical physics assumed bright low-frequency light should eventually eject electrons, but experiments showed frequency must exceed a cutoff threshold.",
+        "manualMarks": 4.5,
+        "awardedMarks": 4.5,
+        "feedback": "Very sharp explanation of threshold frequency.",
+        "needsReview": false,
+        "savedAt": "2026-12-14T09:22:00.000Z"
+      }
+    },
+    "startedAt": "2026-12-14T09:00:00.000Z",
+    "expiresAt": "2026-12-14T09:35:00.000Z",
+    "submittedAt": "2026-12-14T09:24:00.000Z",
+    "autoSubmitted": false,
+    "status": "graded",
+    "marksObtained": 11.5,
+    "totalMarks": 12,
+    "percentage": 95.8,
+    "passed": true,
+    "gradedBy": "usr_tch_2",
+    "gradedAt": "2026-12-15T12:00:00.000Z"
+  },
+  {
+    "id": "att_5",
+    "examId": "exm_phys_done",
+    "studentId": "usr_stu_4",
+    "questionOrder": [
+      "q_phys_1",
+      "q_phys_2",
+      "q_phys_3",
+      "q_phys_4"
+    ],
+    "answers": {
+      "q_phys_1": {
+        "questionId": "q_phys_1",
+        "response": "Second Law",
+        "autoMarks": 2,
+        "awardedMarks": 2,
+        "needsReview": false,
+        "savedAt": "2026-12-14T10:05:00.000Z"
+      },
+      "q_phys_2": {
+        "questionId": "q_phys_2",
