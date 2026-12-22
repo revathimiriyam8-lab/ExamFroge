@@ -117,3 +117,63 @@ export function DashboardView({user, subjects, onNavigate}: DashboardViewProps) 
               onClick={() => onNavigate('reports')}
               className="text-xs font-semibold text-[#C2410C] hover:underline whitespace-nowrap cursor-pointer"
             >
+              Full reports
+            </button>
+          </div>
+          <div className="mt-5 h-64 w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={data.subjectBreakdown} margin={{top: 8, right: 8, left: -18, bottom: 0}}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#E6DCD0" vertical={false} />
+                <XAxis
+                  dataKey="subjectCode"
+                  tick={{fill: '#635160', fontSize: 12}}
+                  axisLine={{stroke: '#E6DCD0'}}
+                  tickLine={false}
+                />
+                <YAxis
+                  domain={[0, 100]}
+                  tick={{fill: '#635160', fontSize: 12}}
+                  axisLine={false}
+                  tickLine={false}
+                  unit="%"
+                />
+                <Tooltip
+                  contentStyle={{
+                    borderRadius: '8px',
+                    border: '1px solid #E6DCD0',
+                    fontSize: '12px',
+                    backgroundColor: '#FFFFFF',
+                  }}
+                />
+                <Bar dataKey="averagePercentage" name="Average %" fill="#3B1D36" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="passRate" name="Pass Rate %" fill="#EA580C" radius={[4, 4, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </section>
+
+        {/* Upcoming & Active Examinations */}
+        <section className="rounded-xl border border-[#E6DCD0] bg-white p-6 lg:col-span-5">
+          <div className="flex items-center justify-between gap-4">
+            <h3 className="font-display text-lg font-semibold text-[#2B1428]">
+              Upcoming & Active Exams
+            </h3>
+            <button
+              type="button"
+              onClick={() => onNavigate('schedule')}
+              className="text-xs font-semibold text-[#C2410C] hover:underline whitespace-nowrap cursor-pointer"
+            >
+              Calendar
+            </button>
+          </div>
+
+          <div className="mt-4 divide-y divide-[#E6DCD0]">
+            {data.upcomingList.length === 0 ? (
+              <p className="py-8 text-center text-sm text-[#635160]">No scheduled exams right now.</p>
+            ) : (
+              data.upcomingList.map((exam) => {
+                const now = Date.now();
+                const isLive = new Date(exam.startDate).getTime() <= now && now <= new Date(exam.endDate).getTime();
+                return (
+                  <div key={exam.id} className="py-3.5 first:pt-1">
+                    <div className="flex items-start justify-between gap-3">
