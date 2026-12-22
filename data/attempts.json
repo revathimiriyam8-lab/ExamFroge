@@ -419,3 +419,87 @@
         "response": "Stack",
         "autoMarks": 2,
         "awardedMarks": 2,
+        "needsReview": false,
+        "savedAt": "2026-12-21T08:05:00.000Z"
+      },
+      "q_cs_2": {
+        "questionId": "q_cs_2",
+        "response": "O(log n)",
+        "autoMarks": 3,
+        "awardedMarks": 3,
+        "needsReview": false,
+        "savedAt": "2026-12-21T08:08:00.000Z"
+      },
+      "q_cs_3": {
+        "questionId": "q_cs_3",
+        "response": "True",
+        "autoMarks": 2,
+        "awardedMarks": 2,
+        "needsReview": false,
+        "savedAt": "2026-12-21T08:10:00.000Z"
+      },
+      "q_cs_4": {
+        "questionId": "q_cs_4",
+        "response": "Dijkstra",
+        "autoMarks": 2,
+        "awardedMarks": 2,
+        "needsReview": false,
+        "savedAt": "2026-12-21T08:12:00.000Z"
+      },
+      "q_cs_6": {
+        "questionId": "q_cs_6",
+        "response": "Merge Sort",
+        "autoMarks": 3,
+        "awardedMarks": 3,
+        "needsReview": false,
+        "savedAt": "2026-12-21T08:15:00.000Z"
+      },
+      "q_cs_5": {
+        "questionId": "q_cs_5",
+        "response": "Separate chaining places colliding entries into a linked list at the hash bucket index, while open addressing searches for the next available array slot using linear, quadratic, or double hashing probes.",
+        "needsReview": true,
+        "savedAt": "2026-12-21T08:20:00.000Z"
+      },
+      "q_cs_7": {
+        "questionId": "q_cs_7",
+        "response": "Persist an attempt record with server timestamps (startedAt, expiresAt) and status enum. Autosave answers idempotently while status is in_progress and clock < expiresAt. On submit, lock the record transactionally, auto-evaluate objective items, and flag subjective answers for faculty review.",
+        "needsReview": true,
+        "savedAt": "2026-12-21T08:29:00.000Z"
+      }
+    },
+    "startedAt": "2026-12-21T08:00:00.000Z",
+    "expiresAt": "2026-12-21T08:45:00.000Z",
+    "submittedAt": "2026-12-21T08:31:00.000Z",
+    "autoSubmitted": false,
+    "status": "submitted",
+    "marksObtained": 12,
+    "totalMarks": 25,
+    "percentage": 48,
+    "passed": true
+  },
+  {
+    "id": "att_9",
+    "examId": "exm_math_live",
+    "studentId": "usr_stu_2",
+    "questionOrder": [
+      "q_math_1",
+      "q_math_2",
+      "q_math_3",
+      "q_math_4"
+    ],
+    "answers": {
+      "q_math_1": {
+        "questionId": "q_math_1",
+        "response": "Singular (non-invertible)",
+        "autoMarks": 2,
+        "awardedMarks": 2,
+        "needsReview": false,
+        "savedAt": "2026-12-20T13:03:00.000Z"
+      },
+      "q_math_2": {
+        "questionId": "q_math_2",
+        "response": "P(A)P(B)",
+        "autoMarks": 3,
+        "awardedMarks": 3,
+        "needsReview": false,
+        "savedAt": "2026-12-20T13:06:00.000Z"
