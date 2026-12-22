@@ -82,3 +82,87 @@
         "autoMarks": 2,
         "awardedMarks": 2,
         "needsReview": false,
+        "savedAt": "2026-12-16T11:08:00.000Z"
+      },
+      "q_hist_3": {
+        "questionId": "q_hist_3",
+        "response": "Primary sources are diaries or speeches from the time period. Secondary sources are documentaries written later.",
+        "manualMarks": 3,
+        "awardedMarks": 3,
+        "feedback": "Accurate definition; add a specific 19th-century example next time.",
+        "needsReview": false,
+        "savedAt": "2026-12-16T11:14:00.000Z"
+      },
+      "q_hist_4": {
+        "questionId": "q_hist_4",
+        "response": "UN",
+        "autoMarks": 2,
+        "awardedMarks": 2,
+        "needsReview": false,
+        "savedAt": "2026-12-16T11:16:00.000Z"
+      }
+    },
+    "startedAt": "2026-12-16T11:00:00.000Z",
+    "expiresAt": "2026-12-16T11:30:00.000Z",
+    "submittedAt": "2026-12-16T11:17:00.000Z",
+    "autoSubmitted": false,
+    "status": "graded",
+    "marksObtained": 9,
+    "totalMarks": 10,
+    "percentage": 90,
+    "passed": true,
+    "gradedBy": "usr_tch_3",
+    "gradedAt": "2026-12-17T15:20:00.000Z"
+  },
+  {
+    "id": "att_3",
+    "examId": "exm_hist_done",
+    "studentId": "usr_stu_7",
+    "questionOrder": [
+      "q_hist_1",
+      "q_hist_2",
+      "q_hist_3",
+      "q_hist_4"
+    ],
+    "answers": {
+      "q_hist_1": {
+        "questionId": "q_hist_1",
+        "response": "Amber Road",
+        "autoMarks": 0,
+        "awardedMarks": 0,
+        "needsReview": false,
+        "savedAt": "2026-12-17T10:04:00.000Z"
+      },
+      "q_hist_2": {
+        "questionId": "q_hist_2",
+        "response": "True",
+        "autoMarks": 2,
+        "awardedMarks": 2,
+        "needsReview": false,
+        "savedAt": "2026-12-17T10:07:00.000Z"
+      },
+      "q_hist_3": {
+        "questionId": "q_hist_3",
+        "response": "Original records vs modern commentary.",
+        "manualMarks": 1.5,
+        "awardedMarks": 1.5,
+        "feedback": "Too brief; expand with context and an example.",
+        "needsReview": false,
+        "savedAt": "2026-12-17T10:11:00.000Z"
+      },
+      "q_hist_4": {
+        "questionId": "q_hist_4",
+        "response": "League of Nations",
+        "autoMarks": 0,
+        "awardedMarks": 0,
+        "needsReview": false,
+        "savedAt": "2026-12-17T10:13:00.000Z"
+      }
+    },
+    "startedAt": "2026-12-17T10:00:00.000Z",
+    "expiresAt": "2026-12-17T10:30:00.000Z",
+    "submittedAt": "2026-12-17T10:15:00.000Z",
+    "autoSubmitted": false,
+    "status": "graded",
+    "marksObtained": 3.5,
+    "totalMarks": 10,
