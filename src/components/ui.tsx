@@ -119,3 +119,64 @@ export function FeedbackBanner({
       : kind === 'success'
         ? 'border-[#BBF7D0] bg-[#F0FDF4] text-[#166534]'
         : 'border-[#E6DCD0] bg-[#FFF7ED] text-[#9A3412]';
+  return (
+    <div className={`flex items-center justify-between gap-3 rounded-lg border px-4 py-3 text-sm ${styles}`}>
+      <span>{message}</span>
+      {onDismiss && (
+        <button
+          type="button"
+          onClick={onDismiss}
+          className="shrink-0 opacity-75 hover:opacity-100"
+          aria-label="Dismiss message"
+        >
+          <X className="h-4 w-4" />
+        </button>
+      )}
+    </div>
+  );
+}
+
+export function EmptyState({
+  title,
+  description,
+  action,
+}: {
+  title: string;
+  description: string;
+  action?: React.ReactNode;
+}) {
+  return (
+    <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-[#D2C4B4] bg-[#FDFBF8] px-6 py-12 text-center">
+      <h4 className="font-display text-lg font-semibold text-[#2B1428]">{title}</h4>
+      <p className="mt-1 max-w-md text-sm text-[#635160]">{description}</p>
+      {action && <div className="mt-4">{action}</div>}
+    </div>
+  );
+}
+
+export function StatTile({
+  label,
+  value,
+  detail,
+  accent = false,
+}: {
+  label: string;
+  value: string | number;
+  detail?: string;
+  accent?: boolean;
+}) {
+  return (
+    <div className="rounded-xl border border-[#E6DCD0] bg-white px-5 py-4">
+      <p className="text-xs font-medium text-[#635160]">{label}</p>
+      <p
+        className={`mt-2 font-mono text-2xl font-semibold tabular-nums ${
+          accent ? 'text-[#C2410C]' : 'text-[#2B1428]'
+        }`}
+      >
+        {value}
+      </p>
+      {detail && <p className="mt-1 text-xs text-[#635160]">{detail}</p>}
+    </div>
+  );
+}
+
