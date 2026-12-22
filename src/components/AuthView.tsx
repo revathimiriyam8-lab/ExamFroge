@@ -137,3 +137,73 @@ export function AuthView({
                 type="button"
                 onClick={() => {
                   setMode('login');
+                  setError('');
+                }}
+                className={`flex-1 rounded-md py-2 text-sm font-medium transition-colors cursor-pointer ${
+                  mode === 'login' ? 'bg-white text-[#2B1428] shadow-xs' : 'text-[#635160] hover:text-[#2B1428]'
+                }`}
+              >
+                Sign In
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMode('register');
+                  setError('');
+                }}
+                disabled={!allowSelfRegistration}
+                className={`flex-1 rounded-md py-2 text-sm font-medium transition-colors cursor-pointer disabled:opacity-50 ${
+                  mode === 'register' ? 'bg-white text-[#2B1428] shadow-xs' : 'text-[#635160] hover:text-[#2B1428]'
+                }`}
+              >
+                Register
+              </button>
+            </div>
+
+            {error && (
+              <div className="mb-5">
+                <FeedbackBanner kind="error" message={error} onDismiss={() => setError('')} />
+              </div>
+            )}
+
+            <form onSubmit={handleSubmit} className="space-y-4">
+              {mode === 'register' && (
+                <>
+                  <div>
+                    <label className="mb-1 block text-xs font-medium text-[#3E2C3B]">Full Name</label>
+                    <input
+                      type="text"
+                      required
+                      className="exam-input"
+                      placeholder="e.g. Jordan Patel"
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-medium text-[#3E2C3B]">Account Role</label>
+                    <select
+                      className="exam-input"
+                      value={role}
+                      onChange={(e) => setRole(e.target.value as 'student' | 'teacher')}
+                    >
+                      <option value="student">Student</option>
+                      <option value="teacher">Teacher / Educator</option>
+                    </select>
+                  </div>
+                  {role === 'student' ? (
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                      <div>
+                        <label className="mb-1 block text-xs font-medium text-[#3E2C3B]">Class Cohort</label>
+                        <select
+                          className="exam-input"
+                          value={classId}
+                          onChange={(e) => setClassId(e.target.value)}
+                        >
+                          {classes.map((c) => (
+                            <option key={c.id} value={c.id}>
+                              {c.name}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
