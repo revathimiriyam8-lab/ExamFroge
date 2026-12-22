@@ -40,3 +40,45 @@ export function verifyPassword(password: string, storedHash: string): boolean {
 function hashToken(token: string): string {
   return crypto.createHash('sha256').update(token).digest('hex');
 }
+
+export function toPublicUser(user: StoredUser): UserPublic {
+  const {passwordHash: _removed, ...pub} = user;
+  return pub;
+}
+
+export function getUsers(): StoredUser[] {
+  return readJson<StoredUser[]>('users', []);
+}
+
+export function saveUsers(users: StoredUser[]): void {
+  writeJson('users', users);
+}
+
+export function createSession(userId: string): string {
+  const token = crypto.randomBytes(32).toString('hex');
+  const now = Date.now();
+  const sessions = readJson<SessionRecord[]>('sessions', []).filter((s) => s.expiresAt > now);
+  sessions.push({
+    tokenHash: hashToken(token),
+    userId,
+    createdAt: now,
+    expiresAt: now + SESSION_TTL_MS,
+  });
+  writeJson('sessions', sessions);
+  return token;
+}
+
+export function revokeSession(token: string): void {
+  const target = hashToken(token);
+  const sessions = readJson<SessionRecord[]>('sessions', []).filter(
+    (s) => s.tokenHash !== target && s.expiresAt > Date.now(),
+  );
+  writeJson('sessions', sessions);
+}
+
+export function revokeSessionsForUser(userId: string): void {
+  const sessions = readJson<SessionRecord[]>('sessions', []).filter(
+    (s) => s.userId !== userId && s.expiresAt > Date.now(),
+  );
+  writeJson('sessions', sessions);
+}
