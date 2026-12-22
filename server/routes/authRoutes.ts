@@ -92,3 +92,50 @@ router.post('/register', (req, res) => {
   const newUser = {
     id,
     name: parsed.data.name,
+    email,
+    passwordHash: hashPassword(parsed.data.password),
+    role: parsed.data.role,
+    active: true,
+    createdAt: new Date().toISOString(),
+    ...(parsed.data.role === 'student'
+      ? {
+          studentId: `EF-2026-${String(studentCount).padStart(3, '0')}`,
+          classId: parsed.data.classId || 'cls_se_a',
+          course: parsed.data.course || 'B.Sc Computer Science',
+          enrollmentYear: '2026',
+        }
+      : {
+          teacherCode: `FAC-${120 + teacherCount}`,
+          department: parsed.data.department || 'General Studies',
+          subjectIds: [],
+          classIds: [],
+          canCreateExams: true,
+        }),
+  };
+
+  users.push(newUser);
+  saveUsers(users);
+
+  logActivity(
+    {id: newUser.id, name: newUser.name, role: newUser.role},
+    `Registered new ${newUser.role} account`,
+    newUser.email,
+  );
+
+  const token = createSession(newUser.id);
+  res.status(201).json({token, user: toPublicUser(newUser)});
+});
+
+router.get('/me', requireAuth, (req: AuthedRequest, res) => {
+  res.json({user: req.user});
+});
+
+router.post('/logout', requireAuth, (req: AuthedRequest, res) => {
+  if (req.sessionToken) {
+    revokeSession(req.sessionToken);
+  }
+  res.json({ok: true});
+});
+
+export default router;
+
