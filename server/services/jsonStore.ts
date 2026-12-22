@@ -23,3 +23,29 @@ export function readJson<T>(key: DataFileKey, fallback: T): T {
     return fallback;
   }
   try {
+    const raw = fs.readFileSync(filePath, 'utf-8');
+    if (!raw.trim()) return fallback;
+    return JSON.parse(raw) as T;
+  } catch {
+    return fallback;
+  }
+}
+
+export function writeJson<T>(key: DataFileKey, value: T): void {
+  ensureDataDir();
+  const filePath = resolveSafePath(FILES[key]);
+  const tmpPath = resolveSafePath(`${FILES[key]}.tmp.${process.pid}.${Date.now()}`);
+  fs.writeFileSync(tmpPath, JSON.stringify(value, null, 2), 'utf-8');
+  fs.renameSync(tmpPath, filePath);
+}
+
+export function existsJson(key: DataFileKey): boolean {
+  ensureDataDir();
+  return fs.existsSync(resolveSafePath(FILES[key]));
+}
+
+export function makeId(prefix: string): string {
+  const rand = Math.random().toString(36).slice(2, 8);
+  return `${prefix}_${Date.now().toString(36)}_${rand}`;
+}
+
