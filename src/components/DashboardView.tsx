@@ -177,3 +177,63 @@ export function DashboardView({user, subjects, onNavigate}: DashboardViewProps) 
                 return (
                   <div key={exam.id} className="py-3.5 first:pt-1">
                     <div className="flex items-start justify-between gap-3">
+                      <p className="text-sm font-semibold text-[#2B1428] leading-snug">{exam.title}</p>
+                      <span
+                        className={`shrink-0 text-xs font-semibold whitespace-nowrap ${
+                          isLive ? 'text-[#15803D]' : 'text-[#B45309]'
+                        }`}
+                      >
+                        {isLive ? 'Active' : 'Upcoming'}
+                      </span>
+                    </div>
+                    <p className="mt-1 text-xs text-[#635160] tabular-nums">
+                      {subjectMap.get(exam.subjectId) || 'General'} · {exam.durationMinutes} min · {exam.totalMarks} marks
+                    </p>
+                    <p className="mt-0.5 text-xs text-[#635160] tabular-nums">
+                      Opens {formatDateTime(exam.startDate)}
+                    </p>
+                  </div>
+                );
+              })
+            )}
+          </div>
+        </section>
+      </div>
+
+      {/* Recent System Activity */}
+      <section className="rounded-xl border border-[#E6DCD0] bg-white p-6">
+        <div className="flex items-center justify-between gap-4">
+          <h3 className="font-display text-lg font-semibold text-[#2B1428]">Recent System Activity</h3>
+          <span className="text-xs text-[#635160] tabular-nums">{data.totalQuestions} items in question bank</span>
+        </div>
+        <div className="mt-4 overflow-x-auto">
+          <table className="w-full min-w-[640px] text-left text-sm">
+            <thead>
+              <tr className="border-b border-[#E6DCD0] text-xs font-medium text-[#635160]">
+                <th className="py-2.5 pr-4">Actor</th>
+                <th className="py-2.5 pr-4">Role</th>
+                <th className="py-2.5 pr-4">Activity</th>
+                <th className="py-2.5 pr-4">Target</th>
+                <th className="py-2.5 text-right">Time</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#F3ECE2]">
+              {data.recentActivity.map((item) => (
+                <tr key={item.id} className="hover:bg-[#FDFBF8]">
+                  <td className="py-3 pr-4 font-medium text-[#2B1428]">{item.actorName}</td>
+                  <td className="py-3 pr-4 text-xs capitalize text-[#635160]">{item.actorRole}</td>
+                  <td className="py-3 pr-4 text-[#3E2C3B]">{item.action}</td>
+                  <td className="py-3 pr-4 text-[#635160]">{item.target}</td>
+                  <td className="py-3 text-right font-mono text-xs text-[#635160] tabular-nums whitespace-nowrap">
+                    {formatDateTime(item.timestamp)}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  );
+}
+
