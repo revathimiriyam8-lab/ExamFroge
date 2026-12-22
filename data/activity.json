@@ -1,0 +1,28 @@
+[
+  {
+    "id": "act_1",
+    "actorId": "usr_stu_8",
+    "actorName": "Isabella Morales",
+    "actorRole": "student",
+    "action": "Submitted examination awaiting faculty grading",
+    "target": "Data Structures & Algorithms — Live Midterm",
+    "timestamp": "2026-12-21T08:31:00.000Z"
+  },
+  {
+    "id": "act_2",
+    "actorId": "usr_stu_3",
+    "actorName": "Marcus Chen",
+    "actorRole": "student",
+    "action": "Completed auto-graded quiz (70%)",
+    "target": "Applied Mathematics — Quick Readiness Quiz",
+    "timestamp": "2026-12-20T14:13:00.000Z"
+  },
+  {
+    "id": "act_3",
+    "actorId": "usr_stu_2",
+    "actorName": "Elena Rostova",
+    "actorRole": "student",
+    "action": "Completed auto-graded quiz (100%)",
+    "target": "Applied Mathematics — Quick Readiness Quiz",
+    "timestamp": "2026-12-20T13:14:00.000Z"
+  },
