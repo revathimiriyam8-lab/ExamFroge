@@ -250,3 +250,88 @@
       },
       "q_phys_2": {
         "questionId": "q_phys_2",
+        "response": "False",
+        "autoMarks": 0,
+        "awardedMarks": 0,
+        "needsReview": false,
+        "savedAt": "2026-12-14T10:09:00.000Z"
+      },
+      "q_phys_3": {
+        "questionId": "q_phys_3",
+        "response": "frequency",
+        "autoMarks": 3,
+        "awardedMarks": 3,
+        "needsReview": false,
+        "savedAt": "2026-12-14T10:12:00.000Z"
+      },
+      "q_phys_4": {
+        "questionId": "q_phys_4",
+        "response": "Photon energy depends on frequency, so weak high-frequency light can eject electrons immediately while intense red light cannot.",
+        "manualMarks": 4,
+        "awardedMarks": 4,
+        "feedback": "Strong conceptual grasp.",
+        "needsReview": false,
+        "savedAt": "2026-12-14T10:21:00.000Z"
+      }
+    },
+    "startedAt": "2026-12-14T10:00:00.000Z",
+    "expiresAt": "2026-12-14T10:35:00.000Z",
+    "submittedAt": "2026-12-14T10:25:00.000Z",
+    "autoSubmitted": false,
+    "status": "graded",
+    "marksObtained": 9,
+    "totalMarks": 12,
+    "percentage": 75,
+    "passed": true,
+    "gradedBy": "usr_tch_2",
+    "gradedAt": "2026-12-15T12:30:00.000Z"
+  },
+  {
+    "id": "att_6",
+    "examId": "exm_phys_done",
+    "studentId": "usr_stu_5",
+    "questionOrder": [
+      "q_phys_1",
+      "q_phys_2",
+      "q_phys_3",
+      "q_phys_4"
+    ],
+    "answers": {
+      "q_phys_1": {
+        "questionId": "q_phys_1",
+        "response": "First Law",
+        "autoMarks": 0,
+        "awardedMarks": 0,
+        "needsReview": false,
+        "savedAt": "2026-12-15T14:03:00.000Z"
+      },
+      "q_phys_2": {
+        "questionId": "q_phys_2",
+        "response": "True",
+        "autoMarks": 2,
+        "awardedMarks": 2,
+        "needsReview": false,
+        "savedAt": "2026-12-15T14:06:00.000Z"
+      },
+      "q_phys_3": {
+        "questionId": "q_phys_3",
+        "response": "wavelength",
+        "autoMarks": 0,
+        "awardedMarks": 0,
+        "needsReview": false,
+        "savedAt": "2026-12-15T14:09:00.000Z"
+      },
+      "q_phys_4": {
+        "questionId": "q_phys_4",
+        "response": "Photons behave like packets of energy.",
+        "manualMarks": 2.5,
+        "awardedMarks": 2.5,
+        "feedback": "Correct idea, mention the threshold frequency contrast.",
+        "needsReview": false,
+        "savedAt": "2026-12-15T14:15:00.000Z"
+      }
+    },
+    "startedAt": "2026-12-15T14:00:00.000Z",
+    "expiresAt": "2026-12-15T14:35:00.000Z",
+    "submittedAt": "2026-12-15T14:18:00.000Z",
+    "autoSubmitted": false,
