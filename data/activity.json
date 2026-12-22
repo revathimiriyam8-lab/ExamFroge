@@ -26,3 +26,31 @@
     "target": "Applied Mathematics — Quick Readiness Quiz",
     "timestamp": "2026-12-20T13:14:00.000Z"
   },
+  {
+    "id": "act_4",
+    "actorId": "usr_tch_1",
+    "actorName": "Prof. Julian Mercer",
+    "actorRole": "teacher",
+    "action": "Published examination schedule",
+    "target": "Data Structures & Algorithms — Live Midterm",
+    "timestamp": "2026-12-19T11:15:00.000Z"
+  },
+  {
+    "id": "act_5",
+    "actorId": "usr_tch_3",
+    "actorName": "Mr. Daniel Okafor",
+    "actorRole": "teacher",
+    "action": "Published graded results",
+    "target": "World History — Trade & Modernity Assessment",
+    "timestamp": "2026-12-18T14:30:00.000Z"
+  },
+  {
+    "id": "act_6",
+    "actorId": "usr_admin",
+    "actorName": "Dr. Margaret Vance",
+    "actorRole": "admin",
+    "action": "Initialized academic year configuration",
+    "target": "2026–2027 Session",
+    "timestamp": "2026-12-21T10:09:29.665Z"
+  }
+]
