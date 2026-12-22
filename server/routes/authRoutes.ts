@@ -45,3 +45,50 @@ router.post('/login', (req, res) => {
     res.status(401).json({error: 'Invalid email or password.'});
     return;
   }
+  if (!user.active) {
+    res.status(403).json({error: 'This account has been deactivated. Contact an administrator.'});
+    return;
+  }
+
+  const token = createSession(user.id);
+  res.json({token, user: toPublicUser(user)});
+});
+
+router.post('/register', (req, res) => {
+  const settings = readJson<InstitutionSettings>('settings', {
+    institutionName: 'ExamForge',
+    tagline: '',
+    academicYear: '2026-2027',
+    contactEmail: '',
+    address: '',
+    examRules: '',
+    defaultPassingPercent: 40,
+    allowSelfRegistration: true,
+    lateSubmissionGraceSeconds: 15,
+  });
+
+  if (!settings.allowSelfRegistration) {
+    res.status(403).json({error: 'Self-registration is currently disabled by the administrator.'});
+    return;
+  }
+
+  const parsed = registerSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({error: 'Please complete all required registration fields (password min 6 chars).'});
+    return;
+  }
+
+  const users = getUsers();
+  const email = parsed.data.email.toLowerCase();
+  if (users.some((u) => u.email.toLowerCase() === email)) {
+    res.status(409).json({error: 'An account with this email already exists.'});
+    return;
+  }
+
+  const id = makeId('usr');
+  const studentCount = users.filter((u) => u.role === 'student').length + 1;
+  const teacherCount = users.filter((u) => u.role === 'teacher').length + 1;
+
+  const newUser = {
+    id,
+    name: parsed.data.name,
