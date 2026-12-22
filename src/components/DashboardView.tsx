@@ -57,3 +57,63 @@ export function DashboardView({user, subjects, onNavigate}: DashboardViewProps) 
   }
 
   const subjectMap = new Map(subjects.map((s) => [s.id, s.name]));
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="text-sm text-[#635160]">
+            Welcome back, <span className="font-medium text-[#2B1428]">{user.name}</span>
+          </p>
+          <h2 className="mt-0.5 font-display text-2xl font-semibold text-[#2B1428]">
+            {user.role === 'admin' ? 'Institution Examination Overview' : 'Faculty Assessment Overview'}
+          </h2>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => onNavigate('exams')}
+            className="rounded-lg bg-[#C2410C] px-4 py-2 text-sm font-medium text-white hover:bg-[#9A3412] transition-colors whitespace-nowrap cursor-pointer"
+          >
+            Create Examination
+          </button>
+          <button
+            type="button"
+            onClick={() => onNavigate('evaluation')}
+            className="rounded-lg border border-[#D2C4B4] bg-white px-4 py-2 text-sm font-medium text-[#2B1428] hover:bg-[#F3ECE2] transition-colors whitespace-nowrap cursor-pointer"
+          >
+            Review Grading ({data.pendingGrading})
+          </button>
+        </div>
+      </div>
+
+      {/* KPI Grid */}
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-3 xl:grid-cols-6">
+        <StatTile label="Total Students" value={data.totalStudents} detail="Active enrollments" />
+        <StatTile label="Total Teachers" value={data.totalTeachers} detail="Assigned faculty" />
+        <StatTile label="Total Exams" value={data.totalExams} detail={`${data.activeExams} active now`} />
+        <StatTile label="Upcoming Exams" value={data.upcomingExams} detail="Scheduled ahead" />
+        <StatTile label="Completed Exams" value={data.completedExams} detail="Past end window" />
+        <StatTile
+          label="Avg Performance"
+          value={`${data.averagePerformance}%`}
+          detail={`Pass rate ${data.passRate}%`}
+          accent
+        />
+      </div>
+
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        {/* Subject Performance Chart */}
+        <section className="rounded-xl border border-[#E6DCD0] bg-white p-6 lg:col-span-7">
+          <div className="flex items-center justify-between gap-4">
+            <div>
+              <h3 className="font-display text-lg font-semibold text-[#2B1428]">
+                Subject-wise Performance
+              </h3>
+              <p className="text-xs text-[#635160]">Average score percentage vs. pass percentage across graded attempts</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => onNavigate('reports')}
+              className="text-xs font-semibold text-[#C2410C] hover:underline whitespace-nowrap cursor-pointer"
+            >
