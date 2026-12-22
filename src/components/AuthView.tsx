@@ -207,3 +207,73 @@ export function AuthView({
                           ))}
                         </select>
                       </div>
+                      <div>
+                        <label className="mb-1 block text-xs font-medium text-[#3E2C3B]">Course / Program</label>
+                        <input
+                          type="text"
+                          className="exam-input"
+                          value={course}
+                          onChange={(e) => setCourse(e.target.value)}
+                        />
+                      </div>
+                    </div>
+                  ) : (
+                    <div>
+                      <label className="mb-1 block text-xs font-medium text-[#3E2C3B]">Department</label>
+                      <input
+                        type="text"
+                        className="exam-input"
+                        value={department}
+                        onChange={(e) => setDepartment(e.target.value)}
+                      />
+                    </div>
+                  )}
+                </>
+              )}
+
+              <div>
+                <label className="mb-1 block text-xs font-medium text-[#3E2C3B]">Email Address</label>
+                <input
+                  type="email"
+                  required
+                  autoComplete="email"
+                  className="exam-input"
+                  placeholder="name@examforge.edu"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                />
+              </div>
+
+              <div>
+                <label className="mb-1 block text-xs font-medium text-[#3E2C3B]">Password</label>
+                <input
+                  type="password"
+                  required
+                  minLength={mode === 'register' ? 6 : 1}
+                  autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+                  className="exam-input"
+                  placeholder={mode === 'register' ? 'Minimum 6 characters' : 'Enter your password'}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                />
+              </div>
+
+              <button
+                type="submit"
+                disabled={loading}
+                className="w-full rounded-lg bg-[#C2410C] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#9A3412] disabled:opacity-60 cursor-pointer"
+              >
+                {loading
+                  ? 'Please wait...'
+                  : mode === 'login'
+                    ? 'Sign In'
+                    : 'Create Account'}
+              </button>
+            </form>
+          </div>
+        </div>
+      </main>
+    </div>
+  );
+}
+
