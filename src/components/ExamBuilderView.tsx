@@ -475,3 +475,99 @@ export function ExamBuilderView({mode, subjects, classes, user}: ExamBuilderView
                       onClick={() => handleDelete(exam)}
                       className="rounded-md p-1.5 text-[#B91C1C] hover:bg-[#FEF2F2] cursor-pointer"
                       title="Delete examination"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </div>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Exam Builder Modal */}
+      <Modal
+        open={builderOpen}
+        title={editing ? 'Edit Examination' : 'Create New Examination'}
+        subtitle={`Total marks auto-calculated from selected questions: ${selectedTotalMarks} marks`}
+        maxWidth="max-w-3xl"
+        onClose={() => setBuilderOpen(false)}
+      >
+        <form onSubmit={handleSave} className="space-y-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="sm:col-span-2">
+              <label className="mb-1 block text-xs font-medium text-[#3E2C3B]">Examination Title</label>
+              <input
+                className="exam-input"
+                required
+                placeholder="e.g. Algorithms Midterm Examination"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-medium text-[#3E2C3B]">Subject</label>
+              <select className="exam-input" value={subjectId} onChange={(e) => setSubjectId(e.target.value)}>
+                {subjects.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.name} ({s.code})
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-medium text-[#3E2C3B]">Publication Status</label>
+              <select
+                className="exam-input"
+                value={status}
+                onChange={(e) => setStatus(e.target.value as ExamStatus)}
+              >
+                <option value="draft">Draft (hidden from students)</option>
+                <option value="published">Published</option>
+                <option value="archived">Archived</option>
+              </select>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label className="mb-1 block text-xs font-medium text-[#3E2C3B]">Description</label>
+              <textarea
+                rows={2}
+                className="exam-input"
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-medium text-[#3E2C3B]">Candidate Instructions</label>
+              <textarea
+                rows={2}
+                className="exam-input"
+                value={instructions}
+                onChange={(e) => setInstructions(e.target.value)}
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+            <div>
+              <label className="mb-1 block text-xs font-medium text-[#3E2C3B]">Duration (min)</label>
+              <input
+                type="number"
+                min="5"
+                max="360"
+                required
+                className="exam-input font-mono tabular-nums"
+                value={durationMinutes}
+                onChange={(e) => setDurationMinutes(e.target.value)}
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-medium text-[#3E2C3B]">Passing Marks</label>
+              <input
+                type="number"
+                min="0"
+                step="0.5"
+                required
