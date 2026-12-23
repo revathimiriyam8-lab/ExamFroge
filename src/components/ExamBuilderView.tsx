@@ -189,3 +189,98 @@ export function ExamBuilderView({mode, subjects, classes, user}: ExamBuilderView
     } catch (err) {
       setMessage({kind: 'error', text: err instanceof Error ? err.message : 'Unable to update publication status.'});
     }
+  }
+
+  async function handleDelete(exam: EnrichedExam) {
+    if (!window.confirm(`Delete "${exam.title}"?`)) return;
+    try {
+      await apiRequest(`/api/exams/${exam.id}`, {method: 'DELETE'});
+      setMessage({kind: 'success', text: 'Examination deleted.'});
+      loadAll();
+    } catch (err) {
+      setMessage({kind: 'error', text: err instanceof Error ? err.message : 'Unable to delete examination.'});
+    }
+  }
+
+  function toggleItem(list: string[], id: string, setter: (next: string[]) => void) {
+    setter(list.includes(id) ? list.filter((x) => x !== id) : [...list, id]);
+  }
+
+  const filteredExams = exams.filter((e) => filterState === 'all' || e.windowState === filterState);
+  const canCreate = user.role === 'admin' || user.canCreateExams !== false;
+  const candidateQuestions = questions.filter((q) => q.subjectId === subjectId || selectedQIds.includes(q.id));
+
+  // Build month grid for Schedule view
+  const year = calendarDate.getFullYear();
+  const month = calendarDate.getMonth();
+  const firstDayOffset = new Date(year, month, 1).getDay();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const calendarCells = Array.from({length: firstDayOffset + daysInMonth}, (_, i) =>
+    i < firstDayOffset ? null : i - firstDayOffset + 1,
+  );
+
+  function examsOnDay(day: number): EnrichedExam[] {
+    const startOfDay = new Date(year, month, day, 0, 0, 0).getTime();
+    const endOfDay = new Date(year, month, day, 23, 59, 59).getTime();
+    return exams.filter((ex) => {
+      const s = new Date(ex.startDate).getTime();
+      const e = new Date(ex.endDate).getTime();
+      return s <= endOfDay && e >= startOfDay;
+    });
+  }
+
+  return (
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 className="font-display text-2xl font-semibold text-[#2B1428]">
+            {mode === 'schedule' ? 'Examination Schedule & Calendar' : 'Exam Builder'}
+          </h2>
+          <p className="text-sm text-[#635160]">
+            {mode === 'schedule'
+              ? 'Track availability windows, cohorts, upcoming launches, and closed examinations.'
+              : 'Assemble papers from the question bank, preview layouts, randomize order, and publish.'}
+          </p>
+        </div>
+        {canCreate && (
+          <button
+            type="button"
+            onClick={openCreate}
+            className="inline-flex items-center gap-2 rounded-lg bg-[#C2410C] px-4 py-2 text-sm font-medium text-white hover:bg-[#9A3412] transition-colors cursor-pointer"
+          >
+            <Plus className="h-4 w-4" />
+            New Examination
+          </button>
+        )}
+      </div>
+
+      {message && (
+        <FeedbackBanner kind={message.kind} message={message.text} onDismiss={() => setMessage(null)} />
+      )}
+
+      {/* Calendar View inside Schedule tab */}
+      {mode === 'schedule' && (
+        <section className="rounded-xl border border-[#E6DCD0] bg-white p-5">
+          <div className="mb-4 flex items-center justify-between gap-4">
+            <div className="flex items-center gap-2 text-[#2B1428]">
+              <Calendar className="h-4 w-4 text-[#C2410C]" />
+              <h3 className="font-display text-lg font-semibold">
+                {calendarDate.toLocaleDateString(undefined, {month: 'long', year: 'numeric'})}
+              </h3>
+            </div>
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={() => setCalendarDate(new Date(year, month - 1, 1))}
+                className="rounded-lg border border-[#E6DCD0] p-1.5 text-[#3E2C3B] hover:bg-[#F3ECE2] cursor-pointer"
+                aria-label="Previous month"
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const now = new Date();
+                  setCalendarDate(new Date(now.getFullYear(), now.getMonth(), 1));
+                }}
+                className="rounded-lg border border-[#E6DCD0] px-3 py-1 text-xs font-medium text-[#3E2C3B] hover:bg-[#F3ECE2] cursor-pointer"
