@@ -185,3 +185,66 @@ export function ReportsView({subjects, classes}: ReportsViewProps) {
                 </thead>
                 <tbody className="divide-y divide-[#F3ECE2]">
                   {report.classPerformance.map((row) => (
+                    <tr key={row.classId} className="hover:bg-[#FDFBF8]">
+                      <td className="py-3 pr-4 font-semibold text-[#2B1428]">{row.className}</td>
+                      <td className="py-3 pr-4 text-[#635160]">{row.course}</td>
+                      <td className="py-3 pr-4 text-right font-mono tabular-nums">{row.students}</td>
+                      <td className="py-3 pr-4 text-right font-mono tabular-nums">{row.attempts}</td>
+                      <td className="py-3 pr-4 text-right font-mono font-semibold text-[#2B1428] tabular-nums">
+                        {row.averagePercentage}%
+                      </td>
+                      <td className="py-3 text-right font-mono font-semibold text-[#C2410C] tabular-nums">
+                        {row.passPercentage}%
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          {/* Student Rankings */}
+          <section className="rounded-xl border border-[#E6DCD0] bg-white p-6">
+            <h3 className="font-display text-lg font-semibold text-[#2B1428]">Student Rankings</h3>
+            <div className="mt-4 overflow-x-auto">
+              <table className="w-full min-w-[680px] text-left text-sm">
+                <thead className="border-b border-[#E6DCD0] text-xs font-medium text-[#635160]">
+                  <tr>
+                    <th className="py-2.5 pr-4">Rank</th>
+                    <th className="py-2.5 pr-4">Student</th>
+                    <th className="py-2.5 pr-4">Class</th>
+                    <th className="py-2.5 pr-4 text-right">Exams</th>
+                    <th className="py-2.5 pr-4 text-right">Total Marks</th>
+                    <th className="py-2.5 text-right">Average %</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#F3ECE2]">
+                  {report.studentRankings.map((r) => (
+                    <tr key={r.studentId} className="hover:bg-[#FDFBF8]">
+                      <td className="py-3 pr-4 font-mono font-semibold text-[#C2410C] tabular-nums">
+                        #{r.rank}
+                      </td>
+                      <td className="py-3 pr-4">
+                        <p className="font-semibold text-[#2B1428]">{r.name}</p>
+                        <p className="font-mono text-xs text-[#635160] tabular-nums">{r.studentCode}</p>
+                      </td>
+                      <td className="py-3 pr-4 text-[#635160]">{r.className}</td>
+                      <td className="py-3 pr-4 text-right font-mono tabular-nums">{r.examsTaken}</td>
+                      <td className="py-3 pr-4 text-right font-mono tabular-nums">
+                        {r.totalMarksObtained} / {r.totalMarksPossible}
+                      </td>
+                      <td className="py-3 text-right font-mono font-semibold text-[#2B1428] tabular-nums">
+                        {r.averagePercentage}%
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </>
+      )}
+    </div>
+  );
+}
+
