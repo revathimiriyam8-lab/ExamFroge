@@ -518,3 +518,107 @@ export function StudentPortalView({mode}: StudentPortalViewProps) {
                       </td>
                     </tr>
                   ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+
+        <Modal
+          open={Boolean(reviewAttempt)}
+          title={reviewAttempt?.examTitle || 'Result Breakdown'}
+          subtitle={
+            reviewAttempt
+              ? `Score: ${reviewAttempt.marksObtained} / ${reviewAttempt.totalMarks} (${reviewAttempt.percentage}%) · ${
+                  reviewAttempt.passed ? 'Passed' : 'Failed'
+                }`
+              : undefined
+          }
+          maxWidth="max-w-3xl"
+          onClose={() => setReviewAttempt(null)}
+        >
+          {reviewAttempt && (
+            <div className="space-y-4">
+              {reviewAttempt.overallFeedback && (
+                <div className="rounded-lg border border-[#E6DCD0] bg-[#FAF6F0] p-4 text-sm text-[#3E2C3B]">
+                  <p className="text-xs font-semibold text-[#2B1428]">Faculty Overall Feedback</p>
+                  <p className="mt-1">{reviewAttempt.overallFeedback}</p>
+                </div>
+              )}
+              <div className="divide-y divide-[#E6DCD0]">
+                {(reviewAttempt.questions as Question[] | undefined)?.map((q, idx) => {
+                  const ans = reviewAttempt.answers[q.id];
+                  return (
+                    <div key={q.id} className="py-4">
+                      <div className="flex items-center justify-between text-xs text-[#635160]">
+                        <span>
+                          Q{idx + 1} · {questionTypeLabel(q.type)}
+                        </span>
+                        <span className="font-mono font-semibold text-[#2B1428] tabular-nums">
+                          {ans?.awardedMarks ?? 0} / {q.marks} marks
+                        </span>
+                      </div>
+                      <p className="mt-1 text-sm font-medium text-[#2B1428]">{q.text}</p>
+                      <p className="mt-2 text-xs text-[#3E2C3B]">
+                        <span className="font-semibold">Your Answer:</span> {ans?.response || '(Blank)'}
+                      </p>
+                      <p className="mt-1 text-xs text-[#15803D]">
+                        <span className="font-semibold">Expected:</span> {q.correctAnswer}
+                      </p>
+                      {ans?.feedback && (
+                        <p className="mt-1 text-xs text-[#9A3412]">
+                          <span className="font-semibold">Feedback:</span> {ans.feedback}
+                        </p>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+        </Modal>
+      </div>
+    );
+  }
+
+  // ---- Student Available Exams Portal ----
+  return (
+    <div className="space-y-5">
+      <div>
+        <h2 className="font-display text-2xl font-semibold text-[#2B1428]">My Examinations</h2>
+        <p className="text-sm text-[#635160]">
+          Select an active examination to review instructions and launch your timed session.
+        </p>
+      </div>
+
+      {/* Mandatory honest security / proctoring disclaimer */}
+      <div className="flex items-start gap-3 rounded-xl border border-[#E6DCD0] bg-white p-4 text-xs leading-relaxed text-[#635160]">
+        <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[#C2410C]" />
+        <p>
+          <span className="font-semibold text-[#2B1428]">Examination Environment Notice:</span> Sessions are timed and
+          validated on the server with answer keys withheld until published. However, without a trusted hosted backend
+          and external proctoring infrastructure, this platform cannot guarantee secure high-stakes examination
+          conditions.
+        </p>
+      </div>
+
+      {message && (
+        <FeedbackBanner kind={message.kind} message={message.text} onDismiss={() => setMessage(null)} />
+      )}
+
+      {loading ? (
+        <div className="rounded-xl border border-[#E6DCD0] bg-white p-8 text-center text-sm text-[#635160]">
+          Loading assigned examinations...
+        </div>
+      ) : exams.length === 0 ? (
+        <EmptyState
+          title="No examinations assigned"
+          description="Published examinations assigned to your cohort will appear here."
+        />
+      ) : (
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          {exams.map((exam) => {
+            const isInProgress = exam.attempt?.status === 'in_progress';
+            const isDone = exam.attempt && exam.attempt.status !== 'in_progress';
+            const canLaunch = (exam.windowState === 'active' && !isDone) || isInProgress;
+
