@@ -81,3 +81,87 @@ export function SettingsView({settings, subjects, classes, onMetaChanged}: Setti
       setMessage({kind: 'error', text: err instanceof Error ? err.message : 'Unable to delete subject.'});
     }
   }
+
+  async function addClass(e: React.FormEvent) {
+    e.preventDefault();
+    try {
+      await apiRequest('/api/classes', {
+        method: 'POST',
+        body: JSON.stringify({
+          name: newClassName,
+          course: newClassCourse || newClassName,
+          year: newClassYear,
+          capacity: 40,
+        }),
+      });
+      setNewClassName('');
+      setNewClassCourse('');
+      await onMetaChanged();
+      setMessage({kind: 'success', text: 'Academic class added.'});
+    } catch (err) {
+      setMessage({kind: 'error', text: err instanceof Error ? err.message : 'Unable to add class.'});
+    }
+  }
+
+  async function deleteClass(id: string) {
+    try {
+      await apiRequest(`/api/classes/${id}`, {method: 'DELETE'});
+      await onMetaChanged();
+      setMessage({kind: 'success', text: 'Class deleted.'});
+    } catch (err) {
+      setMessage({kind: 'error', text: err instanceof Error ? err.message : 'Unable to delete class.'});
+    }
+  }
+
+  async function toggleUserStatus(user: UserPublic) {
+    try {
+      await apiRequest(`/api/users/${user.id}/status`, {
+        method: 'PUT',
+        body: JSON.stringify({active: !user.active}),
+      });
+      setMessage({
+        kind: 'success',
+        text: `${user.name} account ${!user.active ? 'activated' : 'deactivated'}.`,
+      });
+      loadUsers();
+    } catch (err) {
+      setMessage({kind: 'error', text: err instanceof Error ? err.message : 'Unable to update user status.'});
+    }
+  }
+
+  async function handleBackupDownload() {
+    try {
+      await downloadAuthenticatedFile('/api/backup', 'examforge-backup.json');
+      setMessage({kind: 'success', text: 'Backup snapshot downloaded as JSON.'});
+    } catch (err) {
+      setMessage({kind: 'error', text: err instanceof Error ? err.message : 'Backup failed.'});
+    }
+  }
+
+  async function handleRestoreFile(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text);
+      const res = await apiRequest<{message: string}>('/api/restore', {
+        method: 'POST',
+        body: JSON.stringify(parsed),
+      });
+      await onMetaChanged();
+      setMessage({kind: 'success', text: res.message || 'Backup restored successfully.'});
+    } catch (err) {
+      setMessage({kind: 'error', text: err instanceof Error ? err.message : 'Invalid backup JSON file.'});
+    } finally {
+      e.target.value = '';
+    }
+  }
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h2 className="font-display text-2xl font-semibold text-[#2B1428]">Institution Settings</h2>
+        <p className="text-sm text-[#635160]">
+          Configure academic profile, subjects, classes, examination rules, user access, and JSON backups.
+        </p>
+      </div>
