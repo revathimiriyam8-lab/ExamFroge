@@ -333,3 +333,87 @@ export function SettingsView({settings, subjects, classes, onMetaChanged}: Setti
               <div key={cls.id} className="flex items-center justify-between py-2.5 text-sm">
                 <div>
                   <p className="font-medium text-[#2B1428]">{cls.name}</p>
+                  <p className="text-xs text-[#635160]">{cls.course} · {cls.year}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => deleteClass(cls.id)}
+                  className="rounded p-1.5 text-[#B91C1C] hover:bg-[#FEF2F2] cursor-pointer"
+                  aria-label={`Delete ${cls.name}`}
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            ))}
+          </div>
+        </section>
+      </div>
+
+      {/* Backup & Restore */}
+      <section className="rounded-xl border border-[#E6DCD0] bg-white p-6">
+        <h3 className="font-display text-lg font-semibold text-[#2B1428]">Backup & Restore (Local JSON)</h3>
+        <p className="mt-1 text-sm text-[#635160]">
+          Download a complete JSON snapshot of subjects, classes, questions, exams, attempts, and settings, or restore
+          a previously exported backup. User passwords remain hashed and protected.
+        </p>
+        <div className="mt-4 flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            onClick={handleBackupDownload}
+            className="inline-flex items-center gap-2 rounded-lg bg-[#2B1428] px-4 py-2 text-sm font-medium text-white hover:bg-[#3B1D36] cursor-pointer"
+          >
+            <Download className="h-4 w-4" />
+            Download Backup JSON
+          </button>
+          <label className="inline-flex items-center gap-2 rounded-lg border border-[#D2C4B4] bg-white px-4 py-2 text-sm font-medium text-[#2B1428] hover:bg-[#F3ECE2] cursor-pointer">
+            <Upload className="h-4 w-4" />
+            Restore from JSON
+            <input type="file" accept="application/json,.json" className="sr-only" onChange={handleRestoreFile} />
+          </label>
+        </div>
+      </section>
+
+      {/* User Access Management */}
+      <section className="rounded-xl border border-[#E6DCD0] bg-white p-6">
+        <h3 className="font-display text-lg font-semibold text-[#2B1428]">User Access Directory</h3>
+        <div className="mt-4 overflow-x-auto">
+          <table className="w-full min-w-[600px] text-left text-sm">
+            <thead className="border-b border-[#E6DCD0] text-xs font-medium text-[#635160]">
+              <tr>
+                <th className="py-2.5 pr-4">Name</th>
+                <th className="py-2.5 pr-4">Email</th>
+                <th className="py-2.5 pr-4">Role</th>
+                <th className="py-2.5 pr-4">Status</th>
+                <th className="py-2.5 text-right">Control</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#F3ECE2]">
+              {users.map((u) => (
+                <tr key={u.id}>
+                  <td className="py-2.5 pr-4 font-medium text-[#2B1428]">{u.name}</td>
+                  <td className="py-2.5 pr-4 text-[#635160]">{u.email}</td>
+                  <td className="py-2.5 pr-4 capitalize text-[#3E2C3B]">{u.role}</td>
+                  <td className="py-2.5 pr-4 text-xs font-semibold">
+                    <span className={u.active ? 'text-[#15803D]' : 'text-[#B91C1C]'}>
+                      {u.active ? 'Active' : 'Deactivated'}
+                    </span>
+                  </td>
+                  <td className="py-2.5 text-right">
+                    <button
+                      type="button"
+                      onClick={() => toggleUserStatus(u)}
+                      className="text-xs font-semibold text-[#C2410C] hover:underline cursor-pointer"
+                    >
+                      {u.active ? 'Deactivate' : 'Activate'}
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  );
+}
+
