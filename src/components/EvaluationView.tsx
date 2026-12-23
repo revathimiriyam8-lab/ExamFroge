@@ -158,3 +158,83 @@ export function EvaluationView() {
                         <span className="text-[#B45309]">Pending review</span>
                       ) : att.status === 'graded' ? (
                         <span className="text-[#15803D]">Graded</span>
+                      ) : (
+                        <span className="text-[#635160]">In progress</span>
+                      )}
+                    </td>
+                    <td className="px-5 py-3.5 text-right font-mono tabular-nums text-[#2B1428]">
+                      {att.marksObtained} / {att.totalMarks} ({att.percentage}%)
+                    </td>
+                    <td className="px-5 py-3.5 text-right text-xs font-semibold">
+                      {att.status === 'graded' ? (
+                        <span className={att.passed ? 'text-[#15803D]' : 'text-[#B91C1C]'}>
+                          {att.passed ? 'Pass' : 'Fail'}
+                        </span>
+                      ) : (
+                        <span className="text-[#635160]">—</span>
+                      )}
+                    </td>
+                    <td className="px-5 py-3.5 text-right">
+                      <button
+                        type="button"
+                        onClick={() => openGradingModal(att.id)}
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-[#D2C4B4] px-3 py-1.5 text-xs font-medium text-[#2B1428] hover:border-[#C2410C] hover:bg-[#FFF7ED] cursor-pointer"
+                      >
+                        {att.status === 'submitted' ? (
+                          <>
+                            <ClipboardCheck className="h-3.5 w-3.5 text-[#C2410C]" />
+                            Grade
+                          </>
+                        ) : (
+                          <>
+                            <CheckCircle2 className="h-3.5 w-3.5 text-[#15803D]" />
+                            Review
+                          </>
+                        )}
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+
+      {/* Detailed Grading Modal */}
+      <Modal
+        open={Boolean(detail)}
+        title={`Evaluate Submission — ${detail?.studentName || ''}`}
+        subtitle={detail ? `${detail.examTitle} · Passing mark ${detail.passingMarks} / ${detail.totalMarks}` : undefined}
+        maxWidth="max-w-3xl"
+        onClose={() => setDetail(null)}
+      >
+        {detail && (
+          <div className="space-y-5">
+            <div className="divide-y divide-[#E6DCD0]">
+              {(detail.questions as Question[] | undefined)?.map((q, idx) => {
+                const ans = detail.answers[q.id];
+                const gradeEntry = grades[q.id] || {marks: '0', feedback: ''};
+                return (
+                  <div key={q.id} className="py-4 first:pt-0">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#635160]">
+                      <span>
+                        Q{idx + 1} · {questionTypeLabel(q.type)} · {q.difficulty}
+                        {ans?.needsReview && (
+                          <span className="ml-2 font-semibold text-[#B45309]">Needs faculty grading</span>
+                        )}
+                      </span>
+                      <span className="font-mono font-semibold text-[#2B1428] tabular-nums">
+                        Max {q.marks} marks
+                      </span>
+                    </div>
+                    <p className="mt-1.5 text-sm font-medium text-[#2B1428]">{q.text}</p>
+
+                    <div className="mt-2.5 rounded-lg border border-[#E6DCD0] bg-[#FAF6F0] p-3 text-sm text-[#1F131D]">
+                      <p className="text-[11px] font-semibold text-[#635160]">Student Response</p>
+                      <p className="mt-1 whitespace-pre-wrap">
+                        {ans?.response?.trim() ? ans.response : '(No answer submitted)'}
+                      </p>
+                    </div>
+
+                    <p className="mt-2 text-xs text-[#15803D]">
