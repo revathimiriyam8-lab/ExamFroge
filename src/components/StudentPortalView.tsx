@@ -102,3 +102,107 @@ export function StudentPortalView({mode}: StudentPortalViewProps) {
   const submitExamSession = useCallback(
     async (isAuto: boolean) => {
       if (!activeAttempt || submittedLockRef.current) return;
+      submittedLockRef.current = true;
+      setSubmitting(true);
+      try {
+        const res = await apiRequest<{resultsPublished: boolean}>(`/api/attempts/${activeAttempt.id}/submit`, {
+          method: 'POST',
+          body: JSON.stringify({answers, autoSubmitted: isAuto}),
+        });
+        setConfirmSubmitOpen(false);
+        setActiveAttempt(null);
+        setActiveExam(null);
+        setSessionQuestions([]);
+        setAnswers({});
+        setCurrentIdx(0);
+        setMessage({
+          kind: 'success',
+          text: isAuto
+            ? 'Time expired — your examination was automatically submitted.'
+            : res.resultsPublished
+              ? 'Examination submitted safely. Check Results & History for your score.'
+              : 'Examination submitted safely. Results will appear once published by faculty.',
+        });
+        loadData();
+      } catch (err) {
+        submittedLockRef.current = false;
+        setMessage({kind: 'error', text: err instanceof Error ? err.message : 'Submission failed.'});
+      } finally {
+        setSubmitting(false);
+      }
+    },
+    [activeAttempt, answers, loadData],
+  );
+
+  // Server-synchronized countdown timer + auto-submit
+  useEffect(() => {
+    if (!activeAttempt) return;
+    const expiresMs = new Date(activeAttempt.expiresAt).getTime();
+
+    const tick = () => {
+      const secsLeft = Math.max(0, Math.floor((expiresMs - Date.now()) / 1000));
+      setRemainingSeconds(secsLeft);
+      if (secsLeft === 0 && !submittedLockRef.current) {
+        submitExamSession(true);
+      }
+    };
+    tick();
+    const timer = window.setInterval(tick, 1000);
+    return () => window.clearInterval(timer);
+  }, [activeAttempt, submitExamSession]);
+
+  async function startExam(examId: string) {
+    try {
+      const res = await apiRequest<{attempt: Attempt; exam: Exam; questions: StudentQuestion[]}>(
+        '/api/attempts/start',
+        {method: 'POST', body: JSON.stringify({examId})},
+      );
+      const existingMap: Record<string, string> = {};
+      for (const [qId, entry] of Object.entries(res.attempt.answers || {})) {
+        existingMap[qId] = entry.response || '';
+      }
+      submittedLockRef.current = false;
+      setSelectedExam(null);
+      setActiveAttempt(res.attempt);
+      setActiveExam(res.exam);
+      setSessionQuestions(res.questions);
+      setAnswers(existingMap);
+      setCurrentIdx(0);
+      setSaveState('idle');
+    } catch (err) {
+      setSelectedExam(null);
+      setMessage({kind: 'error', text: err instanceof Error ? err.message : 'Could not start examination.'});
+      loadData();
+    }
+  }
+
+  async function saveSingleAnswer(questionId: string, response: string) {
+    if (!activeAttempt) return;
+    setAnswers((prev) => ({...prev, [questionId]: response}));
+    setSaveState('saving');
+    try {
+      await apiRequest(`/api/attempts/${activeAttempt.id}/answers`, {
+        method: 'PUT',
+        body: JSON.stringify({questionId, response}),
+      });
+      setSaveState('saved');
+    } catch (err) {
+      setSaveState('error');
+      const msg = err instanceof Error ? err.message : '';
+      if (msg.toLowerCase().includes('already ended')) {
+        setActiveAttempt(null);
+        setActiveExam(null);
+        setMessage({kind: 'info', text: 'Your session expired and was auto-submitted by the server.'});
+        loadData();
+      }
+    }
+  }
+
+  async function openResultDetail(attemptId: string) {
+    try {
+      const res = await apiRequest<{attempt: AttemptView}>(`/api/attempts/${attemptId}/detail`);
+      setReviewAttempt(res.attempt);
+    } catch (err) {
+      setMessage({kind: 'error', text: err instanceof Error ? err.message : 'Detailed results are not yet published.'});
+    }
+  }
