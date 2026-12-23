@@ -393,3 +393,82 @@ export function QuestionBankView({subjects}: QuestionBankViewProps) {
           </div>
 
           {type === 'mcq' && (
+            <div>
+              <label className="mb-1 block text-xs font-medium text-[#3E2C3B]">
+                Options (one per line)
+              </label>
+              <textarea
+                rows={4}
+                required
+                className="exam-input font-mono text-xs"
+                placeholder={'Option 1\nOption 2\nOption 3\nOption 4'}
+                value={optionsText}
+                onChange={(e) => setOptionsText(e.target.value)}
+              />
+            </div>
+          )}
+
+          <div>
+            <label className="mb-1 block text-xs font-medium text-[#3E2C3B]">
+              {type === 'fill_blank'
+                ? 'Accepted Answers (separate alternates with |)'
+                : type === 'true_false'
+                  ? 'Correct Answer (True or False)'
+                  : type === 'mcq'
+                    ? 'Exact Correct Option Text'
+                    : 'Model Answer / Grading Rubric'}
+            </label>
+            {type === 'true_false' ? (
+              <select
+                className="exam-input"
+                value={correctAnswer}
+                onChange={(e) => setCorrectAnswer(e.target.value)}
+                required
+              >
+                <option value="">Select correct option</option>
+                <option value="True">True</option>
+                <option value="False">False</option>
+              </select>
+            ) : (
+              <input
+                className="exam-input"
+                required
+                placeholder={type === 'fill_blank' ? 'e.g. Dijkstra|Dijkstra\'s' : 'Enter answer or rubric'}
+                value={correctAnswer}
+                onChange={(e) => setCorrectAnswer(e.target.value)}
+              />
+            )}
+          </div>
+
+          <div>
+            <label className="mb-1 block text-xs font-medium text-[#3E2C3B]">Explanation (optional)</label>
+            <textarea
+              rows={2}
+              className="exam-input"
+              placeholder="Shown in review sheets after results are published"
+              value={explanation}
+              onChange={(e) => setExplanation(e.target.value)}
+            />
+          </div>
+
+          <div className="flex justify-end gap-2 border-t border-[#E6DCD0] pt-4">
+            <button
+              type="button"
+              onClick={() => setModalOpen(false)}
+              className="rounded-lg border border-[#D2C4B4] px-4 py-2 text-sm font-medium text-[#3E2C3B] hover:bg-[#F3ECE2] cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              className="rounded-lg bg-[#C2410C] px-4 py-2 text-sm font-medium text-white hover:bg-[#9A3412] cursor-pointer"
+            >
+              Save Question
+            </button>
+          </div>
+        </form>
+      </Modal>
+    </div>
+  );
+}
+
