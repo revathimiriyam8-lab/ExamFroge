@@ -622,3 +622,108 @@ export function StudentPortalView({mode}: StudentPortalViewProps) {
             const isDone = exam.attempt && exam.attempt.status !== 'in_progress';
             const canLaunch = (exam.windowState === 'active' && !isDone) || isInProgress;
 
+            return (
+              <article key={exam.id} className="flex flex-col justify-between rounded-xl border border-[#E6DCD0] bg-white p-5">
+                <div>
+                  <div className="flex items-center justify-between gap-3 text-xs text-[#635160]">
+                    <span>
+                      <span className="font-semibold text-[#C2410C]">{exam.subjectName}</span>
+                      <span aria-hidden="true"> · </span>
+                      <span className="capitalize">{exam.windowState}</span>
+                    </span>
+                    <span className="font-mono font-semibold text-[#2B1428] tabular-nums">
+                      {exam.durationMinutes} min · {exam.totalMarks} marks
+                    </span>
+                  </div>
+                  <h3 className="mt-2 font-display text-lg font-semibold text-[#2B1428]">{exam.title}</h3>
+                  <p className="mt-1 text-sm text-[#635160]">{exam.description}</p>
+                  <p className="mt-3 text-xs text-[#635160] tabular-nums">
+                    Window: {formatDateTime(exam.startDate)} — {formatDateTime(exam.endDate)}
+                  </p>
+                </div>
+
+                <div className="mt-5 flex items-center justify-between border-t border-[#F3ECE2] pt-4">
+                  <span className="text-xs font-medium text-[#635160]">
+                    {isDone ? (
+                      <span className="inline-flex items-center gap-1 text-[#15803D]">
+                        <CheckCircle2 className="h-3.5 w-3.5" />
+                        Submitted
+                      </span>
+                    ) : isInProgress ? (
+                      <span className="font-semibold text-[#C2410C]">Session in progress</span>
+                    ) : exam.windowState === 'upcoming' ? (
+                      'Opens soon'
+                    ) : exam.windowState === 'completed' ? (
+                      'Window closed'
+                    ) : (
+                      `${exam.questionCount} questions`
+                    )}
+                  </span>
+                  {canLaunch ? (
+                    <button
+                      type="button"
+                      onClick={() => (isInProgress ? startExam(exam.id) : setSelectedExam(exam))}
+                      className="rounded-lg bg-[#C2410C] px-4 py-2 text-xs font-semibold text-white hover:bg-[#9A3412] cursor-pointer whitespace-nowrap"
+                    >
+                      {isInProgress ? 'Resume Exam' : 'View Instructions & Start'}
+                    </button>
+                  ) : (
+                    <span className="text-xs text-[#635160]">
+                      {isDone ? 'Completed' : 'Unavailable'}
+                    </span>
+                  )}
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Pre-Exam Instructions Modal */}
+      <Modal
+        open={Boolean(selectedExam)}
+        title={selectedExam?.title || 'Examination Instructions'}
+        subtitle={
+          selectedExam
+            ? `${selectedExam.durationMinutes} min duration · ${selectedExam.questionCount} questions · ${selectedExam.totalMarks} total marks`
+            : undefined
+        }
+        onClose={() => setSelectedExam(null)}
+      >
+        {selectedExam && (
+          <div className="space-y-4">
+            <div className="rounded-lg border border-[#E6DCD0] bg-[#FAF6F0] p-4 text-sm text-[#3E2C3B]">
+              <p className="font-semibold text-[#2B1428]">Instructions</p>
+              <p className="mt-1 leading-relaxed">{selectedExam.instructions}</p>
+            </div>
+            <div className="rounded-lg border border-[#E6DCD0] bg-white p-4 text-xs leading-relaxed text-[#635160]">
+              <p className="font-semibold text-[#2B1428]">Integrity & Session Notice</p>
+              <p className="mt-1">
+                Your countdown timer starts immediately upon confirmation and is enforced by the server. Answers save
+                automatically after each change and submit automatically when time expires. Because ExamForge runs
+                without external proctoring infrastructure, high-stakes security cannot be guaranteed.
+              </p>
+            </div>
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setSelectedExam(null)}
+                className="rounded-lg border border-[#D2C4B4] px-4 py-2 text-sm font-medium text-[#3E2C3B] hover:bg-[#F3ECE2] cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => startExam(selectedExam.id)}
+                className="rounded-lg bg-[#C2410C] px-5 py-2 text-sm font-semibold text-white hover:bg-[#9A3412] cursor-pointer"
+              >
+                Start Examination Now
+              </button>
+            </div>
+          </div>
+        )}
+      </Modal>
+    </div>
+  );
+}
+
