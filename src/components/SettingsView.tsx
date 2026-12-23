@@ -249,3 +249,87 @@ export function SettingsView({settings, subjects, classes, onMetaChanged}: Setti
           </button>
         </div>
       </form>
+
+      {/* Subjects & Classes */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <section className="rounded-xl border border-[#E6DCD0] bg-white p-6">
+          <h3 className="font-display text-lg font-semibold text-[#2B1428]">Subjects</h3>
+          <form onSubmit={addSubject} className="mt-3 flex flex-col gap-2 sm:flex-row">
+            <input
+              className="exam-input flex-1"
+              required
+              placeholder="Subject name"
+              value={newSubName}
+              onChange={(e) => setNewSubName(e.target.value)}
+            />
+            <input
+              className="exam-input sm:w-28 font-mono"
+              required
+              placeholder="Code"
+              value={newSubCode}
+              onChange={(e) => setNewSubCode(e.target.value)}
+            />
+            <button
+              type="submit"
+              className="inline-flex items-center justify-center gap-1 rounded-lg bg-[#2B1428] px-3 py-2 text-xs font-medium text-white hover:bg-[#3B1D36] cursor-pointer whitespace-nowrap"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              Add
+            </button>
+          </form>
+          <div className="mt-4 divide-y divide-[#F3ECE2]">
+            {subjects.map((sub) => (
+              <div key={sub.id} className="flex items-center justify-between py-2.5 text-sm">
+                <div>
+                  <span className="font-medium text-[#2B1428]">{sub.name}</span>
+                  <span className="ml-2 font-mono text-xs text-[#635160]">{sub.code}</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => deleteSubject(sub.id)}
+                  className="rounded p-1.5 text-[#B91C1C] hover:bg-[#FEF2F2] cursor-pointer"
+                  aria-label={`Delete ${sub.name}`}
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="rounded-xl border border-[#E6DCD0] bg-white p-6">
+          <h3 className="font-display text-lg font-semibold text-[#2B1428]">Academic Classes</h3>
+          <form onSubmit={addClass} className="mt-3 space-y-2">
+            <input
+              className="exam-input"
+              required
+              placeholder="Class name (e.g. B.Sc Physics — Year 1A)"
+              value={newClassName}
+              onChange={(e) => setNewClassName(e.target.value)}
+            />
+            <div className="flex gap-2">
+              <input
+                className="exam-input flex-1"
+                placeholder="Course name"
+                value={newClassCourse}
+                onChange={(e) => setNewClassCourse(e.target.value)}
+              />
+              <input
+                className="exam-input w-24 font-mono"
+                value={newClassYear}
+                onChange={(e) => setNewClassYear(e.target.value)}
+              />
+              <button
+                type="submit"
+                className="inline-flex items-center justify-center gap-1 rounded-lg bg-[#2B1428] px-3 py-2 text-xs font-medium text-white hover:bg-[#3B1D36] cursor-pointer whitespace-nowrap"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                Add
+              </button>
+            </div>
+          </form>
+          <div className="mt-4 divide-y divide-[#F3ECE2]">
+            {classes.map((cls) => (
+              <div key={cls.id} className="flex items-center justify-between py-2.5 text-sm">
+                <div>
+                  <p className="font-medium text-[#2B1428]">{cls.name}</p>
