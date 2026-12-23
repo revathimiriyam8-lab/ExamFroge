@@ -123,3 +123,65 @@ export function ReportsView({subjects, classes}: ReportsViewProps) {
         </div>
       ) : (
         <>
+          <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
+            <StatTile label="Total Submissions" value={report.summary.totalAttempts} />
+            <StatTile label="Average Score" value={`${report.summary.averagePercentage}%`} accent />
+            <StatTile label="Pass Percentage" value={`${report.summary.passRate}%`} />
+            <StatTile label="Highest Score" value={`${report.summary.highestScore}%`} />
+            <StatTile label="Lowest Score" value={`${report.summary.lowestScore}%`} />
+          </div>
+
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+            {/* Subject Chart */}
+            <section className="rounded-xl border border-[#E6DCD0] bg-white p-6 lg:col-span-6">
+              <h3 className="font-display text-lg font-semibold text-[#2B1428]">Subject Performance</h3>
+              <p className="text-xs text-[#635160]">Average % and Pass % per subject</p>
+              <div className="mt-4 h-64 w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={report.subjectPerformance} margin={{top: 8, right: 8, left: -18, bottom: 0}}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#E6DCD0" vertical={false} />
+                    <XAxis dataKey="code" tick={{fill: '#635160', fontSize: 12}} axisLine={{stroke: '#E6DCD0'}} tickLine={false} />
+                    <YAxis domain={[0, 100]} unit="%" tick={{fill: '#635160', fontSize: 12}} axisLine={false} tickLine={false} />
+                    <Tooltip />
+                    <Bar dataKey="averagePercentage" name="Average %" fill="#3B1D36" radius={[4, 4, 0, 0]} />
+                    <Bar dataKey="passPercentage" name="Pass %" fill="#EA580C" radius={[4, 4, 0, 0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </section>
+
+            {/* Difficulty Analysis Chart */}
+            <section className="rounded-xl border border-[#E6DCD0] bg-white p-6 lg:col-span-6">
+              <h3 className="font-display text-lg font-semibold text-[#2B1428]">Question Difficulty Analysis</h3>
+              <p className="text-xs text-[#635160]">Average student accuracy by question difficulty tier</p>
+              <div className="mt-4 h-64 w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={report.difficultyAnalysis} margin={{top: 8, right: 8, left: -18, bottom: 0}}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#E6DCD0" vertical={false} />
+                    <XAxis dataKey="difficulty" tick={{fill: '#635160', fontSize: 12}} axisLine={{stroke: '#E6DCD0'}} tickLine={false} />
+                    <YAxis domain={[0, 100]} unit="%" tick={{fill: '#635160', fontSize: 12}} axisLine={false} tickLine={false} />
+                    <Tooltip />
+                    <Bar dataKey="averageAccuracy" name="Accuracy %" fill="#C2410C" radius={[4, 4, 0, 0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </section>
+          </div>
+
+          {/* Class Performance */}
+          <section className="rounded-xl border border-[#E6DCD0] bg-white p-6">
+            <h3 className="font-display text-lg font-semibold text-[#2B1428]">Class-wise Performance</h3>
+            <div className="mt-4 overflow-x-auto">
+              <table className="w-full min-w-[640px] text-left text-sm">
+                <thead className="border-b border-[#E6DCD0] text-xs font-medium text-[#635160]">
+                  <tr>
+                    <th className="py-2.5 pr-4">Class Cohort</th>
+                    <th className="py-2.5 pr-4">Course</th>
+                    <th className="py-2.5 pr-4 text-right">Students</th>
+                    <th className="py-2.5 pr-4 text-right">Graded Attempts</th>
+                    <th className="py-2.5 pr-4 text-right">Average %</th>
+                    <th className="py-2.5 text-right">Pass %</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#F3ECE2]">
+                  {report.classPerformance.map((row) => (
