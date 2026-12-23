@@ -314,3 +314,82 @@ export function QuestionBankView({subjects}: QuestionBankViewProps) {
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
               <label className="mb-1 block text-xs font-medium text-[#3E2C3B]">Subject</label>
+              <select
+                className="exam-input"
+                value={subjectId}
+                onChange={(e) => setSubjectId(e.target.value)}
+              >
+                {subjects.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.name} ({s.code})
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-medium text-[#3E2C3B]">Topic</label>
+              <input
+                className="exam-input"
+                required
+                placeholder="e.g. Data Structures"
+                value={topic}
+                onChange={(e) => setTopic(e.target.value)}
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <div>
+              <label className="mb-1 block text-xs font-medium text-[#3E2C3B]">Question Type</label>
+              <select
+                className="exam-input"
+                value={type}
+                onChange={(e) => setType(e.target.value as QuestionType)}
+              >
+                <option value="mcq">Multiple Choice</option>
+                <option value="true_false">True / False</option>
+                <option value="fill_blank">Fill in Blank</option>
+                <option value="short_answer">Short Answer</option>
+                <option value="long_answer">Long Answer</option>
+              </select>
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-medium text-[#3E2C3B]">Difficulty</label>
+              <select
+                className="exam-input"
+                value={difficulty}
+                onChange={(e) => setDifficulty(e.target.value as Difficulty)}
+              >
+                <option value="easy">Easy</option>
+                <option value="medium">Medium</option>
+                <option value="hard">Hard</option>
+              </select>
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-medium text-[#3E2C3B]">Marks</label>
+              <input
+                type="number"
+                step="0.5"
+                min="0.5"
+                max="100"
+                required
+                className="exam-input font-mono tabular-nums"
+                value={marks}
+                onChange={(e) => setMarks(e.target.value)}
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="mb-1 block text-xs font-medium text-[#3E2C3B]">Question Prompt</label>
+            <textarea
+              rows={3}
+              required
+              className="exam-input"
+              placeholder="Write the full question stem clearly..."
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+            />
+          </div>
+
+          {type === 'mcq' && (
