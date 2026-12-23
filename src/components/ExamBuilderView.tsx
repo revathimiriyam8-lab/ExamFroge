@@ -93,3 +93,99 @@ export function ExamBuilderView({mode, subjects, classes, user}: ExamBuilderView
     setEditing(null);
     setTitle('');
     setSubjectId(subjects[0]?.id || 'sub_cs');
+    setDescription('');
+    setInstructions(
+      'Read each prompt carefully. Answers autosave during the exam and submit automatically when time expires.',
+    );
+    setDurationMinutes('45');
+    setPassingMarks('5');
+    setStartDate(toLocalInputValue(start.toISOString()));
+    setEndDate(toLocalInputValue(end.toISOString()));
+    setSelectedQIds([]);
+    setSelectedClassIds(classes[0] ? [classes[0].id] : []);
+    setSelectedStudentIds([]);
+    setRandomizeQuestions(true);
+    setStatus('published');
+    setResultsPublished(false);
+    setBuilderOpen(true);
+  }
+
+  function openEdit(exam: Exam) {
+    setEditing(exam);
+    setTitle(exam.title);
+    setSubjectId(exam.subjectId);
+    setDescription(exam.description);
+    setInstructions(exam.instructions);
+    setDurationMinutes(String(exam.durationMinutes));
+    setPassingMarks(String(exam.passingMarks));
+    setStartDate(toLocalInputValue(exam.startDate));
+    setEndDate(toLocalInputValue(exam.endDate));
+    setSelectedQIds([...exam.questionIds]);
+    setSelectedClassIds([...exam.assignedClassIds]);
+    setSelectedStudentIds([...exam.assignedStudentIds]);
+    setRandomizeQuestions(exam.randomizeQuestions);
+    setStatus(exam.status);
+    setResultsPublished(exam.resultsPublished);
+    setBuilderOpen(true);
+  }
+
+  async function handleSave(e: React.FormEvent) {
+    e.preventDefault();
+    if (selectedQIds.length === 0) {
+      setMessage({kind: 'error', text: 'Select at least one question from the question bank.'});
+      return;
+    }
+    try {
+      const payload = {
+        title: title.trim(),
+        subjectId,
+        description: description.trim(),
+        instructions: instructions.trim(),
+        durationMinutes: Number(durationMinutes),
+        passingMarks: Number(passingMarks),
+        startDate: new Date(startDate).toISOString(),
+        endDate: new Date(endDate).toISOString(),
+        questionIds: selectedQIds,
+        assignedClassIds: selectedClassIds,
+        assignedStudentIds: selectedStudentIds,
+        randomizeQuestions,
+        status,
+        resultsPublished,
+      };
+      await apiRequest(editing ? `/api/exams/${editing.id}` : '/api/exams', {
+        method: editing ? 'PUT' : 'POST',
+        body: JSON.stringify(payload),
+      });
+      setMessage({kind: 'success', text: editing ? 'Examination updated.' : 'Examination created.'});
+      setBuilderOpen(false);
+      loadAll();
+    } catch (err) {
+      setMessage({kind: 'error', text: err instanceof Error ? err.message : 'Unable to save examination.'});
+    }
+  }
+
+  async function handlePreview(examId: string) {
+    try {
+      const data = await apiRequest<{exam: Exam; questions: Question[]}>(`/api/exams/${examId}/preview`);
+      setPreviewData(data);
+    } catch (err) {
+      setMessage({kind: 'error', text: err instanceof Error ? err.message : 'Unable to load preview.'});
+    }
+  }
+
+  async function toggleResultsPublished(exam: EnrichedExam) {
+    try {
+      await apiRequest(`/api/exams/${exam.id}`, {
+        method: 'PUT',
+        body: JSON.stringify({resultsPublished: !exam.resultsPublished}),
+      });
+      setMessage({
+        kind: 'success',
+        text: !exam.resultsPublished
+          ? `Results published for ${exam.title}.`
+          : `Results hidden for ${exam.title}.`,
+      });
+      loadAll();
+    } catch (err) {
+      setMessage({kind: 'error', text: err instanceof Error ? err.message : 'Unable to update publication status.'});
+    }
