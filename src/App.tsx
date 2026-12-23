@@ -71,3 +71,76 @@ export default function App() {
     setUser(null);
     setView('landing');
   }
+
+  if (view === 'landing') {
+    return (
+      <LandingPage
+        settings={settings}
+        onOpenAuth={(mode) => {
+          setAuthMode(mode);
+          setView('auth');
+        }}
+      />
+    );
+  }
+
+  if (view === 'auth') {
+    return (
+      <AuthView
+        initialMode={authMode}
+        classes={classes}
+        allowSelfRegistration={settings?.allowSelfRegistration ?? true}
+        onAuthenticated={handleAuthenticated}
+        onBack={() => setView('landing')}
+      />
+    );
+  }
+
+  if (!user) {
+    return null;
+  }
+
+  return (
+    <WorkspaceShell
+      user={user}
+      settings={settings}
+      activeTab={activeTab}
+      onSelectTab={setActiveTab}
+      onLogout={handleLogout}
+    >
+      {user.role === 'student' ? (
+        <StudentPortalView mode={activeTab === 'results' ? 'results' : 'portal'} />
+      ) : (
+        <>
+          {activeTab === 'dashboard' && (
+            <DashboardView user={user} subjects={subjects} onNavigate={setActiveTab} />
+          )}
+          {activeTab === 'students' && (
+            <PeopleView mode="students" currentUser={user} classes={classes} subjects={subjects} />
+          )}
+          {activeTab === 'teachers' && user.role === 'admin' && (
+            <PeopleView mode="teachers" currentUser={user} classes={classes} subjects={subjects} />
+          )}
+          {activeTab === 'questions' && <QuestionBankView subjects={subjects} />}
+          {activeTab === 'exams' && (
+            <ExamBuilderView mode="builder" subjects={subjects} classes={classes} user={user} />
+          )}
+          {activeTab === 'schedule' && (
+            <ExamBuilderView mode="schedule" subjects={subjects} classes={classes} user={user} />
+          )}
+          {activeTab === 'evaluation' && <EvaluationView />}
+          {activeTab === 'reports' && <ReportsView subjects={subjects} classes={classes} />}
+          {activeTab === 'settings' && user.role === 'admin' && settings && (
+            <SettingsView
+              settings={settings}
+              subjects={subjects}
+              classes={classes}
+              onMetaChanged={loadWorkspaceMeta}
+            />
+          )}
+        </>
+      )}
+    </WorkspaceShell>
+  );
+}
+
