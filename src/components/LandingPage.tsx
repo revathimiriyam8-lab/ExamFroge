@@ -130,3 +130,70 @@ export function LandingPage({settings, onOpenAuth}: LandingPageProps) {
             </div>
             <div>
               <p className="font-mono text-2xl font-semibold text-[#2B1428] tabular-nums">0</p>
+              <p className="mt-1 text-sm text-[#635160]">External API keys or hosted databases required to operate</p>
+            </div>
+          </div>
+        </section>
+
+        {/* Capabilities Bento */}
+        <section id="capabilities" className="border-t border-[#E6DCD0] bg-white py-16 lg:py-20">
+          <div className="mx-auto max-w-[1240px] px-6">
+            <div className="max-w-2xl">
+              <p className="text-sm font-medium text-[#C2410C]">Core Capabilities</p>
+              <h2 className="mt-2 font-display text-3xl font-semibold tracking-tight text-[#2B1428] sm:text-4xl">
+                Everything academic teams need to conduct fair assessments.
+              </h2>
+            </div>
+
+            <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-12">
+              <div className="overflow-hidden rounded-2xl border border-[#E6DCD0] bg-[#FAF6F0] lg:col-span-7 flex flex-col">
+                <div className="h-56 w-full overflow-hidden bg-[#3B1D36]">
+                  <img
+                    src={WORKSPACE_IMG}
+                    alt="Minimalist educator desk with dark plum notebook and orange bookmark ribbon"
+                    referrerPolicy="no-referrer"
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+                <div className="p-7">
+                  <h3 className="font-display text-2xl font-semibold text-[#2B1428]">
+                    01. Question Bank & Exam Builder
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-[#635160]">
+                    Organize questions by subject, topic, type, and difficulty level. Assemble examinations with
+                    automatic total-mark calculation, shuffled question order, class or individual assignment, and a
+                    full pre-publication preview.
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex flex-col justify-between gap-6 lg:col-span-5">
+                <div className="rounded-2xl border border-[#E6DCD0] bg-[#2B1428] p-7 text-white">
+                  <h3 className="font-display text-xl font-semibold">02. Timed Examination Portal</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-[#E2D5DF]">
+                    Candidates work inside a focused navigator with continuous server autosave, live deadline
+                    countdowns, submission confirmation, and automatic submission when time expires.
+                  </p>
+                </div>
+                <div className="rounded-2xl border border-[#E6DCD0] bg-[#FAF6F0] p-7">
+                  <h3 className="font-display text-xl font-semibold text-[#2B1428]">
+                    03. Hybrid Evaluation & Analytics
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-[#635160]">
+                    Multiple-choice, true/false, and fill-in-the-blank items score automatically on submit. Teachers
+                    review written responses with per-question marks and feedback before publishing rankings and CSV or
+                    JSON reports.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Workflow */}
+        <section id="workflow" className="border-t border-[#E6DCD0] bg-[#FAF6F0] py-16 lg:py-20">
+          <div className="mx-auto max-w-[1240px] px-6">
+            <div className="max-w-2xl">
+              <p className="text-sm font-medium text-[#C2410C]">Assessment Lifecycle</p>
+              <h2 className="mt-2 font-display text-3xl font-semibold tracking-tight text-[#2B1428]">
+                Four structured stages from paper creation to institutional reports.
