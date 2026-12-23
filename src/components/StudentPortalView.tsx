@@ -310,3 +310,107 @@ export function StudentPortalView({mode}: StudentPortalViewProps) {
               {(q.type === 'short_answer' || q.type === 'long_answer') && (
                 <div>
                   <label className="mb-1.5 block text-xs font-medium text-[#635160]">
+                    Written Response ({q.type === 'long_answer' ? 'Detailed essay' : 'Brief explanation'})
+                  </label>
+                  <textarea
+                    rows={q.type === 'long_answer' ? 7 : 4}
+                    className="exam-input"
+                    placeholder="Write your response here..."
+                    value={answers[q.id] || ''}
+                    onChange={(e) => saveSingleAnswer(q.id, e.target.value)}
+                  />
+                </div>
+              )}
+            </div>
+
+            <div className="mt-8 flex items-center justify-between border-t border-[#E6DCD0] pt-4">
+              <button
+                type="button"
+                disabled={currentIdx === 0}
+                onClick={() => setCurrentIdx((i) => Math.max(0, i - 1))}
+                className="rounded-lg border border-[#D2C4B4] px-4 py-2 text-sm font-medium text-[#2B1428] hover:bg-[#F3ECE2] disabled:opacity-40 cursor-pointer"
+              >
+                Previous
+              </button>
+              {currentIdx < sessionQuestions.length - 1 ? (
+                <button
+                  type="button"
+                  onClick={() => setCurrentIdx((i) => Math.min(sessionQuestions.length - 1, i + 1))}
+                  className="rounded-lg bg-[#2B1428] px-5 py-2 text-sm font-medium text-white hover:bg-[#3B1D36] cursor-pointer"
+                >
+                  Next Question
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setConfirmSubmitOpen(true)}
+                  className="rounded-lg bg-[#C2410C] px-5 py-2 text-sm font-medium text-white hover:bg-[#9A3412] cursor-pointer"
+                >
+                  Review & Submit
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* Question Navigator Sidebar */}
+          <aside className="rounded-xl border border-[#E6DCD0] bg-white p-5 lg:col-span-4 h-fit">
+            <h3 className="font-display text-base font-semibold text-[#2B1428]">Question Navigator</h3>
+            <p className="mt-0.5 text-xs text-[#635160]">Jump directly to any question</p>
+            <div className="mt-4 grid grid-cols-5 gap-2">
+              {sessionQuestions.map((item, idx) => {
+                const answered = (answers[item.id] || '').trim().length > 0;
+                const active = idx === currentIdx;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setCurrentIdx(idx)}
+                    className={`h-10 rounded-lg border font-mono text-xs font-semibold tabular-nums transition-colors cursor-pointer ${
+                      active
+                        ? 'border-[#C2410C] bg-[#C2410C] text-white'
+                        : answered
+                          ? 'border-[#3B1D36] bg-[#F2EBF0] text-[#2B1428]'
+                          : 'border-[#E6DCD0] bg-[#FDFBF8] text-[#635160] hover:border-[#D2C4B4]'
+                    }`}
+                  >
+                    {idx + 1}
+                  </button>
+                );
+              })}
+            </div>
+            <div className="mt-5 space-y-1.5 border-t border-[#F3ECE2] pt-4 text-xs text-[#635160]">
+              <p>Orange: Current question</p>
+              <p>Plum tint: Answered and saved</p>
+              <p>Cream: Unanswered</p>
+            </div>
+          </aside>
+        </div>
+
+        {/* Submission Confirmation Modal */}
+        <Modal
+          open={confirmSubmitOpen}
+          title="Confirm Examination Submission"
+          onClose={() => setConfirmSubmitOpen(false)}
+          maxWidth="max-w-md"
+        >
+          <div className="space-y-4">
+            <p className="text-sm text-[#3E2C3B]">
+              You have answered{' '}
+              <span className="font-mono font-semibold text-[#2B1428] tabular-nums">
+                {answeredCount} of {sessionQuestions.length}
+              </span>{' '}
+              questions. Once submitted, your answers are locked and cannot be edited.
+            </p>
+            {answeredCount < sessionQuestions.length && (
+              <div className="flex items-start gap-2 rounded-lg border border-[#FDE68A] bg-[#FFFBEB] p-3 text-xs text-[#92400E]">
+                <AlertTriangle className="h-4 w-4 shrink-0" />
+                <span>You still have {sessionQuestions.length - answeredCount} unanswered question(s).</span>
+              </div>
+            )}
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setConfirmSubmitOpen(false)}
+                className="rounded-lg border border-[#D2C4B4] px-4 py-2 text-sm font-medium text-[#3E2C3B] hover:bg-[#F3ECE2] cursor-pointer"
+              >
+                Continue Exam
