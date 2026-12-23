@@ -95,3 +95,101 @@ export function WorkspaceShell({
           onClick={() => setMobileOpen(false)}
           className="rounded-lg p-1.5 text-[#E2D5DF] hover:bg-[#3B1D36] lg:hidden"
           aria-label="Close navigation"
+        >
+          <X className="h-5 w-5" />
+        </button>
+      </div>
+
+      <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
+        {navItems.map((item) => {
+          const Icon = item.icon;
+          const active = activeTab === item.id;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => {
+                onSelectTab(item.id);
+                setMobileOpen(false);
+              }}
+              className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors cursor-pointer ${
+                active
+                  ? 'bg-[#C2410C] text-white'
+                  : 'text-[#E2D5DF] hover:bg-[#3B1D36] hover:text-white'
+              }`}
+            >
+              <Icon className="h-4 w-4 shrink-0" />
+              <span className="truncate whitespace-nowrap">{item.label}</span>
+            </button>
+          );
+        })}
+      </nav>
+
+      <div className="border-t border-[#4D2847] p-4">
+        <div className="mb-3 px-1">
+          <p className="truncate text-sm font-semibold text-white">{user.name}</p>
+          <p className="truncate text-xs text-[#E2D5DF]/80">
+            {roleLabel} · {user.studentId || user.teacherCode || 'Staff'}
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={onLogout}
+          className="flex w-full items-center justify-center gap-2 rounded-lg border border-[#4D2847] bg-[#3B1D36] px-3 py-2 text-xs font-medium text-white transition-colors hover:bg-[#4D2847] cursor-pointer"
+        >
+          <LogOut className="h-3.5 w-3.5" />
+          Sign Out
+        </button>
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="flex min-h-screen bg-[#FAF6F0]">
+      <aside className="hidden w-64 shrink-0 lg:sticky lg:top-0 lg:block lg:h-screen">
+        {sidebarContent}
+      </aside>
+
+      {mobileOpen && (
+        <div className="fixed inset-0 z-50 flex lg:hidden">
+          <div className="w-64 shrink-0">{sidebarContent}</div>
+          <div className="flex-1 bg-[#1D0D1B]/60" onClick={() => setMobileOpen(false)} />
+        </div>
+      )}
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="sticky top-0 z-20 flex items-center justify-between gap-4 border-b border-[#E6DCD0] bg-white px-5 py-3.5 lg:px-8">
+          <div className="flex min-w-0 items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setMobileOpen(true)}
+              className="rounded-lg p-2 text-[#2B1428] hover:bg-[#F3ECE2] lg:hidden"
+              aria-label="Open navigation menu"
+            >
+              <Menu className="h-5 w-5" />
+            </button>
+            <div className="min-w-0">
+              <p className="truncate text-xs text-[#635160]">
+                {settings?.institutionName || 'ExamForge'} · {settings?.academicYear || '2026–2027'}
+              </p>
+              <h1 className="truncate font-display text-lg font-semibold text-[#2B1428]">
+                {activeLabel}
+              </h1>
+            </div>
+          </div>
+
+          <div className="hidden sm:flex items-center gap-2 text-xs text-[#635160] shrink-0">
+            <span className="font-medium text-[#2B1428]">{roleLabel}</span>
+            <span aria-hidden="true">/</span>
+            <span className="truncate max-w-[180px]">{user.email}</span>
+          </div>
+        </header>
+
+        <main className="mx-auto w-full max-w-[1280px] flex-1 px-5 py-6 lg:px-8 lg:py-8">
+          {children}
+        </main>
+      </div>
+    </div>
+  );
+}
+
