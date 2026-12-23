@@ -64,3 +64,69 @@ export function LandingPage({settings, onOpenAuth}: LandingPageProps) {
                 className="mt-4 font-display font-semibold tracking-tight text-[#2B1428]"
                 style={{fontSize: 'clamp(2.35rem, 4.2vw, 3.85rem)', lineHeight: 1.06, textWrap: 'balance'}}
               >
+                Run every examination from authoring to final ranking.
+              </h1>
+              <p className="mt-5 max-w-[54ch] text-base leading-relaxed text-[#635160]">
+                ExamForge unifies question banking, paper construction, scheduling, timed server-managed exam delivery,
+                automatic objective evaluation, subjective faculty grading, and exportable performance reports inside
+                one structured workspace.
+              </p>
+              <div className="mt-8 flex flex-wrap items-center gap-4">
+                <button
+                  type="button"
+                  onClick={() => onOpenAuth('register')}
+                  className="inline-flex items-center gap-2 rounded-lg bg-[#C2410C] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#9A3412] whitespace-nowrap cursor-pointer"
+                >
+                  Get Started
+                  <ArrowRight className="h-4 w-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onOpenAuth('login')}
+                  className="text-sm font-semibold text-[#2B1428] underline decoration-[#C2410C]/60 underline-offset-4 transition-colors hover:text-[#C2410C] whitespace-nowrap cursor-pointer"
+                >
+                  Sign In to Demo Workspaces
+                </button>
+              </div>
+              <p className="mt-8 text-xs text-[#635160]">
+                Local JSON persistence · Role-based access · Auto & manual evaluation · CSV and JSON exports
+              </p>
+            </div>
+
+            <div className="lg:col-span-6">
+              <div className="relative h-full min-h-[300px] overflow-hidden rounded-2xl border border-[#E6DCD0] bg-[#2B1428]">
+                <img
+                  src={HERO_IMG}
+                  alt="Contemporary university examination hall lit with warm afternoon sunlight"
+                  referrerPolicy="no-referrer"
+                  className="h-full w-full object-cover"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#1D0D1B]/75 via-[#1D0D1B]/15 to-transparent" />
+                <div className="absolute right-6 bottom-6 left-6 text-white">
+                  <p className="font-mono text-xs text-[#FFEDD5] tabular-nums">
+                    Admin · Teacher · Student Workspaces
+                  </p>
+                  <p className="mt-1 font-display text-xl font-semibold">
+                    Built for clear oversight across every department.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Full-width 4-column summary strip below the hero split */}
+          <div className="mt-12 grid grid-cols-2 gap-4 border-t border-[#E6DCD0] pt-8 lg:grid-cols-4">
+            <div>
+              <p className="font-mono text-2xl font-semibold text-[#2B1428] tabular-nums">5</p>
+              <p className="mt-1 text-sm text-[#635160]">Question formats including MCQ, fill-in-blank, and essays</p>
+            </div>
+            <div>
+              <p className="font-mono text-2xl font-semibold text-[#2B1428] tabular-nums">3</p>
+              <p className="mt-1 text-sm text-[#635160]">Dedicated role-protected dashboards for staff and candidates</p>
+            </div>
+            <div>
+              <p className="font-mono text-2xl font-semibold text-[#2B1428] tabular-nums">100%</p>
+              <p className="mt-1 text-sm text-[#635160]">Server-side objective scoring with manual rubric overrides</p>
+            </div>
+            <div>
+              <p className="font-mono text-2xl font-semibold text-[#2B1428] tabular-nums">0</p>
