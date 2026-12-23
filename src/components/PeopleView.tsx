@@ -468,3 +468,97 @@ export function PeopleView({mode, currentUser, classes, subjects}: PeopleViewPro
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
               />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label className="mb-1 block text-xs font-medium text-[#3E2C3B]">
+                {editingId ? 'New Password (optional)' : 'Initial Password (default applied if blank)'}
+              </label>
+              <input
+                type="password"
+                className="exam-input"
+                minLength={6}
+                placeholder={editingId ? 'Leave blank to keep unchanged' : 'Min 6 characters'}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-medium text-[#3E2C3B]">
+                {mode === 'students' ? 'Student ID' : 'Faculty Code'}
+              </label>
+              <input
+                className="exam-input"
+                placeholder={mode === 'students' ? 'Auto-generated if blank' : 'e.g. FAC-125'}
+                value={mode === 'students' ? studentId : teacherCode}
+                onChange={(e) =>
+                  mode === 'students' ? setStudentId(e.target.value) : setTeacherCode(e.target.value)
+                }
+              />
+            </div>
+          </div>
+
+          {mode === 'students' ? (
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <div>
+                <label className="mb-1 block text-xs font-medium text-[#3E2C3B]">Class Cohort</label>
+                <select className="exam-input" value={classId} onChange={(e) => setClassId(e.target.value)}>
+                  {classes.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-medium text-[#3E2C3B]">Course</label>
+                <input className="exam-input" value={course} onChange={(e) => setCourse(e.target.value)} />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-medium text-[#3E2C3B]">Enrollment Year</label>
+                <input
+                  className="exam-input"
+                  value={enrollmentYear}
+                  onChange={(e) => setEnrollmentYear(e.target.value)}
+                />
+              </div>
+            </div>
+          ) : (
+            <>
+              <div>
+                <label className="mb-1 block text-xs font-medium text-[#3E2C3B]">Department</label>
+                <input
+                  className="exam-input"
+                  value={department}
+                  onChange={(e) => setDepartment(e.target.value)}
+                />
+              </div>
+              <div>
+                <label className="mb-1.5 block text-xs font-medium text-[#3E2C3B]">Assigned Subjects</label>
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  {subjects.map((sub) => (
+                    <label
+                      key={sub.id}
+                      className="flex items-center gap-2 rounded-lg border border-[#E6DCD0] px-3 py-2 text-xs text-[#2B1428] cursor-pointer"
+                    >
+                      <input
+                        type="checkbox"
+                        checked={selectedSubjects.includes(sub.id)}
+                        onChange={() => toggleSelection(selectedSubjects, sub.id, setSelectedSubjects)}
+                      />
+                      <span>
+                        {sub.name} ({sub.code})
+                      </span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+              <div>
+                <label className="mb-1.5 block text-xs font-medium text-[#3E2C3B]">Associated Classes</label>
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  {classes.map((cls) => (
+                    <label
+                      key={cls.id}
+                      className="flex items-center gap-2 rounded-lg border border-[#E6DCD0] px-3 py-2 text-xs text-[#2B1428] cursor-pointer"
