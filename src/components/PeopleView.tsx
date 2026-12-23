@@ -186,3 +186,97 @@ export function PeopleView({mode, currentUser, classes, subjects}: PeopleViewPro
     } catch (err) {
       setMessage({kind: 'error', text: err instanceof Error ? err.message : 'Unable to delete record.'});
     }
+  }
+
+  async function openHistory(s: StudentRow) {
+    setHistoryStudent(s);
+    setHistoryLoading(true);
+    try {
+      const res = await apiRequest<{history: AttemptView[]}>(`/api/students/${s.id}/history`);
+      setHistoryItems(res.history);
+    } catch (err) {
+      setMessage({kind: 'error', text: err instanceof Error ? err.message : 'Unable to load history.'});
+    } finally {
+      setHistoryLoading(false);
+    }
+  }
+
+  function toggleSelection(list: string[], id: string, setter: (v: string[]) => void) {
+    setter(list.includes(id) ? list.filter((x) => x !== id) : [...list, id]);
+  }
+
+  const filteredTeachers = teachers.filter((t) => {
+    const q = search.trim().toLowerCase();
+    return (
+      !q ||
+      t.name.toLowerCase().includes(q) ||
+      t.email.toLowerCase().includes(q) ||
+      (t.department || '').toLowerCase().includes(q)
+    );
+  });
+
+  return (
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 className="font-display text-2xl font-semibold text-[#2B1428]">
+            {mode === 'students' ? 'Student Directory' : 'Faculty & Teacher Management'}
+          </h2>
+          <p className="text-sm text-[#635160]">
+            {mode === 'students'
+              ? 'Manage enrollments, filter cohorts, and review individual examination histories.'
+              : 'Assign subjects, associate classes, and configure examination creation permissions.'}
+          </p>
+        </div>
+        {isAdmin && (
+          <button
+            type="button"
+            onClick={openCreate}
+            className="inline-flex items-center gap-2 rounded-lg bg-[#C2410C] px-4 py-2 text-sm font-medium text-white hover:bg-[#9A3412] transition-colors cursor-pointer"
+          >
+            <Plus className="h-4 w-4" />
+            {mode === 'students' ? 'Add Student' : 'Add Teacher'}
+          </button>
+        )}
+      </div>
+
+      {message && (
+        <FeedbackBanner kind={message.kind} message={message.text} onDismiss={() => setMessage(null)} />
+      )}
+
+      {/* Search & Filters */}
+      <div className="flex flex-col gap-3 rounded-xl border border-[#E6DCD0] bg-white p-4 sm:flex-row sm:items-center">
+        <div className="relative flex-1">
+          <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#635160]" />
+          <input
+            type="text"
+            className="exam-input pl-9"
+            placeholder={
+              mode === 'students'
+                ? 'Search by name, email, or student ID...'
+                : 'Search by name, email, or department...'
+            }
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+        </div>
+        {mode === 'students' && (
+          <select
+            className="exam-input sm:w-64"
+            value={classFilter}
+            onChange={(e) => setClassFilter(e.target.value)}
+          >
+            <option value="">All Classes</option>
+            {classes.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name}
+              </option>
+            ))}
+          </select>
+        )}
+      </div>
+
+      {/* Table */}
+      <div className="overflow-hidden rounded-xl border border-[#E6DCD0] bg-white">
+        {loading ? (
+          <div className="p-8 text-center text-sm text-[#635160]">Loading records...</div>
