@@ -238,3 +238,83 @@ export function EvaluationView() {
                     </div>
 
                     <p className="mt-2 text-xs text-[#15803D]">
+                      Model Answer / Rubric: <span className="text-[#3E2C3B]">{q.correctAnswer}</span>
+                    </p>
+
+                    <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-12">
+                      <div className="sm:col-span-3">
+                        <label className="mb-1 block text-[11px] font-medium text-[#3E2C3B]">
+                          Awarded Marks
+                        </label>
+                        <input
+                          type="number"
+                          step="0.5"
+                          min="0"
+                          max={q.marks}
+                          className="exam-input font-mono tabular-nums"
+                          value={gradeEntry.marks}
+                          onChange={(e) =>
+                            setGrades((prev) => ({
+                              ...prev,
+                              [q.id]: {...gradeEntry, marks: e.target.value},
+                            }))
+                          }
+                        />
+                      </div>
+                      <div className="sm:col-span-9">
+                        <label className="mb-1 block text-[11px] font-medium text-[#3E2C3B]">
+                          Question Feedback (optional)
+                        </label>
+                        <input
+                          className="exam-input"
+                          placeholder="Add concise grading commentary..."
+                          value={gradeEntry.feedback}
+                          onChange={(e) =>
+                            setGrades((prev) => ({
+                              ...prev,
+                              [q.id]: {...gradeEntry, feedback: e.target.value},
+                            }))
+                          }
+                        />
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="border-t border-[#E6DCD0] pt-4">
+              <label className="mb-1 block text-xs font-medium text-[#3E2C3B]">Overall Feedback</label>
+              <textarea
+                rows={2}
+                className="exam-input"
+                placeholder="Summary note shown to the student once results are published..."
+                value={overallFeedback}
+                onChange={(e) => setOverallFeedback(e.target.value)}
+              />
+            </div>
+
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setDetail(null)}
+                className="rounded-lg border border-[#D2C4B4] px-4 py-2 text-sm font-medium text-[#3E2C3B] hover:bg-[#F3ECE2] cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={saving}
+                onClick={handleSaveGrades}
+                className="rounded-lg bg-[#C2410C] px-5 py-2 text-sm font-medium text-white hover:bg-[#9A3412] disabled:opacity-60 cursor-pointer"
+              >
+                {saving ? 'Saving...' : 'Save Evaluation'}
+              </button>
+            </div>
+          </div>
+        )}
+      </Modal>
+    </div>
+  );
+}
+
