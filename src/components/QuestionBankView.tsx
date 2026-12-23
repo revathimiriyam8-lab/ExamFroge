@@ -156,3 +156,82 @@ export function QuestionBankView({subjects}: QuestionBankViewProps) {
 
       {message && (
         <FeedbackBanner kind={message.kind} message={message.text} onDismiss={() => setMessage(null)} />
+      )}
+
+      {/* Filter Bar */}
+      <div className="grid grid-cols-1 gap-3 rounded-xl border border-[#E6DCD0] bg-white p-4 md:grid-cols-12">
+        <div className="relative md:col-span-5">
+          <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#635160]" />
+          <input
+            type="text"
+            className="exam-input pl-9"
+            placeholder="Search question text or topic..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+        </div>
+        <select
+          className="exam-input md:col-span-3"
+          value={subjectFilter}
+          onChange={(e) => setSubjectFilter(e.target.value)}
+        >
+          <option value="">All Subjects</option>
+          {subjects.map((s) => (
+            <option key={s.id} value={s.id}>
+              {s.name}
+            </option>
+          ))}
+        </select>
+        <select
+          className="exam-input md:col-span-2"
+          value={typeFilter}
+          onChange={(e) => setTypeFilter(e.target.value)}
+        >
+          <option value="">All Types</option>
+          <option value="mcq">Multiple Choice</option>
+          <option value="true_false">True / False</option>
+          <option value="fill_blank">Fill in Blank</option>
+          <option value="short_answer">Short Answer</option>
+          <option value="long_answer">Long Answer</option>
+        </select>
+        <select
+          className="exam-input md:col-span-2"
+          value={diffFilter}
+          onChange={(e) => setDiffFilter(e.target.value)}
+        >
+          <option value="">All Difficulty</option>
+          <option value="easy">Easy</option>
+          <option value="medium">Medium</option>
+          <option value="hard">Hard</option>
+        </select>
+      </div>
+
+      {/* Question List */}
+      <div className="space-y-3">
+        {loading ? (
+          <div className="rounded-xl border border-[#E6DCD0] bg-white p-8 text-center text-sm text-[#635160]">
+            Loading question bank...
+          </div>
+        ) : questions.length === 0 ? (
+          <EmptyState
+            title="No questions found"
+            description="Adjust your filters or add a new question to begin building exams."
+            action={
+              <button
+                type="button"
+                onClick={openCreate}
+                className="rounded-lg bg-[#C2410C] px-4 py-2 text-sm font-medium text-white hover:bg-[#9A3412] cursor-pointer"
+              >
+                Create First Question
+              </button>
+            }
+          />
+        ) : (
+          questions.map((q) => (
+            <article key={q.id} className="rounded-xl border border-[#E6DCD0] bg-white p-5">
+              <div className="flex flex-wrap items-start justify-between gap-4">
+                <div className="min-w-0 flex-1">
+                  <p className="text-xs text-[#635160]">
+                    <span className="font-semibold text-[#C2410C]">
+                      {subjectMap.get(q.subjectId)?.name || 'General'}
+                    </span>
