@@ -562,3 +562,97 @@ export function PeopleView({mode, currentUser, classes, subjects}: PeopleViewPro
                     <label
                       key={cls.id}
                       className="flex items-center gap-2 rounded-lg border border-[#E6DCD0] px-3 py-2 text-xs text-[#2B1428] cursor-pointer"
+                    >
+                      <input
+                        type="checkbox"
+                        checked={selectedClasses.includes(cls.id)}
+                        onChange={() => toggleSelection(selectedClasses, cls.id, setSelectedClasses)}
+                      />
+                      <span>{cls.name}</span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+              <label className="flex items-center gap-2 text-sm text-[#2B1428] cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={canCreateExams}
+                  onChange={(e) => setCanCreateExams(e.target.checked)}
+                />
+                Allow this teacher to create and publish examinations
+              </label>
+            </>
+          )}
+
+          <label className="flex items-center gap-2 text-sm text-[#2B1428] cursor-pointer">
+            <input type="checkbox" checked={active} onChange={(e) => setActive(e.target.checked)} />
+            Account active
+          </label>
+
+          <div className="flex justify-end gap-2 border-t border-[#E6DCD0] pt-4">
+            <button
+              type="button"
+              onClick={() => setModalOpen(false)}
+              className="rounded-lg border border-[#D2C4B4] px-4 py-2 text-sm font-medium text-[#3E2C3B] hover:bg-[#F3ECE2] cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              className="rounded-lg bg-[#C2410C] px-4 py-2 text-sm font-medium text-white hover:bg-[#9A3412] cursor-pointer"
+            >
+              Save Profile
+            </button>
+          </div>
+        </form>
+      </Modal>
+
+      {/* Student Examination History Modal */}
+      <Modal
+        open={Boolean(historyStudent)}
+        title={`Examination History — ${historyStudent?.name || ''}`}
+        subtitle={historyStudent ? `${historyStudent.studentId} · ${historyStudent.email}` : undefined}
+        onClose={() => setHistoryStudent(null)}
+      >
+        {historyLoading ? (
+          <p className="py-6 text-center text-sm text-[#635160]">Loading history...</p>
+        ) : historyItems.length === 0 ? (
+          <EmptyState
+            title="No examination attempts yet"
+            description="Completed or in-progress examination sessions will appear here."
+          />
+        ) : (
+          <div className="divide-y divide-[#E6DCD0]">
+            {historyItems.map((h) => (
+              <div key={h.id} className="flex flex-wrap items-center justify-between gap-3 py-3.5">
+                <div>
+                  <p className="text-sm font-semibold text-[#2B1428]">{h.examTitle}</p>
+                  <p className="text-xs text-[#635160] tabular-nums">
+                    {h.subjectName} · {formatDateTime(h.submittedAt || h.startedAt)}
+                  </p>
+                </div>
+                <div className="text-right">
+                  <p className="font-mono text-sm font-semibold text-[#2B1428] tabular-nums">
+                    {h.marksObtained} / {h.totalMarks} ({h.percentage}%)
+                  </p>
+                  <p
+                    className={`text-xs font-semibold ${
+                      h.status === 'graded'
+                        ? h.passed
+                          ? 'text-[#15803D]'
+                          : 'text-[#B91C1C]'
+                        : 'text-[#B45309]'
+                    }`}
+                  >
+                    {h.status === 'graded' ? (h.passed ? 'Passed' : 'Failed') : 'Pending Grading'}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </Modal>
+    </div>
+  );
+}
+
