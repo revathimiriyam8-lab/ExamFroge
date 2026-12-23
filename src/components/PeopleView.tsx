@@ -374,3 +374,97 @@ export function PeopleView({mode, currentUser, classes, subjects}: PeopleViewPro
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[780px] text-left text-sm">
+              <thead className="border-b border-[#E6DCD0] bg-[#FDFBF8] text-xs font-medium text-[#635160]">
+                <tr>
+                  <th className="px-5 py-3">Faculty Code</th>
+                  <th className="px-5 py-3">Name & Department</th>
+                  <th className="px-5 py-3">Subjects Assigned</th>
+                  <th className="px-5 py-3">Permissions</th>
+                  <th className="px-5 py-3 text-right">Activity</th>
+                  <th className="px-5 py-3 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#F3ECE2]">
+                {filteredTeachers.map((t) => (
+                  <tr key={t.id} className="hover:bg-[#FDFBF8]">
+                    <td className="px-5 py-3.5 font-mono text-xs text-[#3E2C3B] tabular-nums">
+                      {t.teacherCode || '—'}
+                    </td>
+                    <td className="px-5 py-3.5">
+                      <p className="font-semibold text-[#2B1428]">{t.name}</p>
+                      <p className="text-xs text-[#635160]">
+                        {t.department} · {t.email}
+                      </p>
+                    </td>
+                    <td className="px-5 py-3.5 text-xs text-[#3E2C3B]">
+                      {(t.subjectIds || []).length > 0
+                        ? (t.subjectIds || []).map((id) => subjectMap.get(id) || id).join(', ')
+                        : 'No subjects assigned'}
+                    </td>
+                    <td className="px-5 py-3.5 text-xs font-medium">
+                      <span className={t.canCreateExams !== false ? 'text-[#15803D]' : 'text-[#B45309]'}>
+                        {t.canCreateExams !== false ? 'Can create exams' : 'Grading only'}
+                      </span>
+                    </td>
+                    <td className="px-5 py-3.5 text-right font-mono text-xs text-[#635160] tabular-nums">
+                      {t.examsCreated} exams · {t.questionsCreated} questions
+                    </td>
+                    <td className="px-5 py-3.5 text-right">
+                      {isAdmin && (
+                        <div className="inline-flex items-center gap-1">
+                          <button
+                            type="button"
+                            onClick={() => openEditTeacher(t)}
+                            className="rounded-md p-1.5 text-[#3E2C3B] hover:bg-[#F3ECE2] cursor-pointer"
+                            title="Edit teacher"
+                          >
+                            <Pencil className="h-4 w-4" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDelete(t.id, t.name)}
+                            className="rounded-md p-1.5 text-[#B91C1C] hover:bg-[#FEF2F2] cursor-pointer"
+                            title="Remove teacher"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </button>
+                        </div>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+
+      {/* Add / Edit Modal */}
+      <Modal
+        open={modalOpen}
+        title={
+          editingId
+            ? mode === 'students'
+              ? 'Edit Student Profile'
+              : 'Edit Teacher Profile'
+            : mode === 'students'
+              ? 'Add New Student'
+              : 'Add New Teacher'
+        }
+        onClose={() => setModalOpen(false)}
+      >
+        <form onSubmit={handleSave} className="space-y-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label className="mb-1 block text-xs font-medium text-[#3E2C3B]">Full Name</label>
+              <input className="exam-input" required value={name} onChange={(e) => setName(e.target.value)} />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-medium text-[#3E2C3B]">Email Address</label>
+              <input
+                type="email"
+                className="exam-input"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+              />
