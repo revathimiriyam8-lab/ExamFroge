@@ -666,3 +666,99 @@ export function ExamBuilderView({mode, subjects, classes, user}: ExamBuilderView
             <div className="grid max-h-28 grid-cols-2 gap-1.5 overflow-y-auto rounded-lg border border-[#E6DCD0] p-2 sm:grid-cols-3">
               {students.map((st) => (
                 <label key={st.id} className="flex items-center gap-1.5 text-xs text-[#3E2C3B] cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={selectedStudentIds.includes(st.id)}
+                    onChange={() => toggleItem(selectedStudentIds, st.id, setSelectedStudentIds)}
+                  />
+                  <span className="truncate">{st.name}</span>
+                </label>
+              ))}
+            </div>
+          </div>
+
+          <div className="flex flex-wrap gap-6 pt-1">
+            <label className="flex items-center gap-2 text-sm text-[#2B1428] cursor-pointer">
+              <input
+                type="checkbox"
+                checked={randomizeQuestions}
+                onChange={(e) => setRandomizeQuestions(e.target.checked)}
+              />
+              Randomize question order per student
+            </label>
+            <label className="flex items-center gap-2 text-sm text-[#2B1428] cursor-pointer">
+              <input
+                type="checkbox"
+                checked={resultsPublished}
+                onChange={(e) => setResultsPublished(e.target.checked)}
+              />
+              Publish results immediately after grading
+            </label>
+          </div>
+
+          <div className="flex justify-end gap-2 border-t border-[#E6DCD0] pt-4">
+            <button
+              type="button"
+              onClick={() => setBuilderOpen(false)}
+              className="rounded-lg border border-[#D2C4B4] px-4 py-2 text-sm font-medium text-[#3E2C3B] hover:bg-[#F3ECE2] cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              className="rounded-lg bg-[#C2410C] px-5 py-2 text-sm font-medium text-white hover:bg-[#9A3412] cursor-pointer"
+            >
+              Save Examination
+            </button>
+          </div>
+        </form>
+      </Modal>
+
+      {/* Exam Preview Modal */}
+      <Modal
+        open={Boolean(previewData)}
+        title={previewData?.exam.title || 'Exam Preview'}
+        subtitle={
+          previewData
+            ? `${previewData.exam.durationMinutes} min · ${previewData.exam.totalMarks} total marks · Pass mark ${previewData.exam.passingMarks}`
+            : undefined
+        }
+        maxWidth="max-w-3xl"
+        onClose={() => setPreviewData(null)}
+      >
+        {previewData && (
+          <div className="space-y-4">
+            <div className="rounded-lg border border-[#E6DCD0] bg-[#FAF6F0] p-4 text-sm text-[#3E2C3B]">
+              <p className="font-semibold text-[#2B1428]">Instructions</p>
+              <p className="mt-1">{previewData.exam.instructions || 'No special instructions provided.'}</p>
+            </div>
+            <div className="divide-y divide-[#E6DCD0]">
+              {previewData.questions.map((q, idx) => (
+                <div key={q.id} className="py-4">
+                  <p className="text-xs text-[#635160]">
+                    Q{idx + 1} · {questionTypeLabel(q.type)} · {q.difficulty} · {q.marks} marks
+                  </p>
+                  <p className="mt-1 text-sm font-medium text-[#2B1428]">{q.text}</p>
+                  {q.options && q.options.length > 0 && (
+                    <ul className="mt-2 space-y-1 text-xs text-[#635160]">
+                      {q.options.map((opt) => (
+                        <li key={opt}>
+                          {opt === q.correctAnswer ? '✓ ' : '○ '}
+                          {opt}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  <p className="mt-2 text-xs text-[#15803D]">
+                    Answer Key: <span className="font-medium">{q.correctAnswer}</span>
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </Modal>
+    </div>
+  );
+}
+
