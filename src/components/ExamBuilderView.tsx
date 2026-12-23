@@ -284,3 +284,99 @@ export function ExamBuilderView({mode, subjects, classes, user}: ExamBuilderView
                   setCalendarDate(new Date(now.getFullYear(), now.getMonth(), 1));
                 }}
                 className="rounded-lg border border-[#E6DCD0] px-3 py-1 text-xs font-medium text-[#3E2C3B] hover:bg-[#F3ECE2] cursor-pointer"
+              >
+                Today
+              </button>
+              <button
+                type="button"
+                onClick={() => setCalendarDate(new Date(year, month + 1, 1))}
+                className="rounded-lg border border-[#E6DCD0] p-1.5 text-[#3E2C3B] hover:bg-[#F3ECE2] cursor-pointer"
+                aria-label="Next month"
+              >
+                <ChevronRight className="h-4 w-4" />
+              </button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-7 border-t border-l border-[#E6DCD0] text-xs">
+            {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((d) => (
+              <div
+                key={d}
+                className="border-r border-b border-[#E6DCD0] bg-[#FDFBF8] px-2 py-2 text-center font-semibold text-[#635160]"
+              >
+                {d}
+              </div>
+            ))}
+            {calendarCells.map((day, idx) => {
+              const items = day ? examsOnDay(day) : [];
+              return (
+                <div
+                  key={idx}
+                  className={`min-h-[82px] border-r border-b border-[#E6DCD0] p-1.5 ${
+                    day ? 'bg-white' : 'bg-[#FAF6F0]/60'
+                  }`}
+                >
+                  {day && (
+                    <>
+                      <p className="font-mono text-[11px] font-medium text-[#635160] tabular-nums">{day}</p>
+                      <div className="mt-1 space-y-1">
+                        {items.slice(0, 2).map((ex) => (
+                          <button
+                            key={ex.id}
+                            type="button"
+                            onClick={() => handlePreview(ex.id)}
+                            className={`block w-full truncate rounded px-1.5 py-0.5 text-left text-[10px] font-medium cursor-pointer ${
+                              ex.windowState === 'active'
+                                ? 'bg-[#FFF7ED] text-[#9A3412]'
+                                : ex.windowState === 'upcoming'
+                                  ? 'bg-[#F2EBF0] text-[#3B1D36]'
+                                  : 'bg-[#F3ECE2] text-[#635160]'
+                            }`}
+                            title={ex.title}
+                          >
+                            {ex.title}
+                          </button>
+                        ))}
+                        {items.length > 2 && (
+                          <p className="text-[10px] text-[#635160]">+{items.length - 2} more</p>
+                        )}
+                      </div>
+                    </>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      {/* Segmented Status Filter */}
+      <div className="flex flex-wrap items-center gap-1 rounded-lg bg-[#F3ECE2] p-1 w-fit">
+        {[
+          {id: 'all', label: 'All Exams'},
+          {id: 'active', label: 'Active'},
+          {id: 'upcoming', label: 'Upcoming'},
+          {id: 'completed', label: 'Completed'},
+          {id: 'draft', label: 'Drafts'},
+        ].map((tab) => (
+          <button
+            key={tab.id}
+            type="button"
+            onClick={() => setFilterState(tab.id)}
+            className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+              filterState === tab.id
+                ? 'bg-white text-[#2B1428] shadow-xs'
+                : 'text-[#635160] hover:text-[#2B1428]'
+            }`}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
+
+      {/* Exam Cards */}
+      {loading ? (
+        <div className="rounded-xl border border-[#E6DCD0] bg-white p-8 text-center text-sm text-[#635160]">
+          Loading examinations...
+        </div>
+      ) : filteredExams.length === 0 ? (
