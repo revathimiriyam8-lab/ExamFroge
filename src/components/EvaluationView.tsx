@@ -78,3 +78,83 @@ export function EvaluationView() {
   const pendingCount = attempts.filter((a) => a.status === 'submitted').length;
 
   return (
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h2 className="font-display text-2xl font-semibold text-[#2B1428]">Evaluation & Results</h2>
+          <p className="text-sm text-[#635160]">
+            Objective responses are auto-evaluated on submit. Review and grade written answers below.
+          </p>
+        </div>
+        <div className="flex items-center gap-1 rounded-lg bg-[#F3ECE2] p-1">
+          {[
+            {id: '', label: 'All Submissions'},
+            {id: 'submitted', label: `Needs Grading (${pendingCount})`},
+            {id: 'graded', label: 'Graded'},
+          ].map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setStatusFilter(tab.id)}
+              className={`rounded-md px-3 py-1.5 text-xs font-medium cursor-pointer whitespace-nowrap ${
+                statusFilter === tab.id
+                  ? 'bg-white text-[#2B1428] shadow-xs'
+                  : 'text-[#635160] hover:text-[#2B1428]'
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {message && (
+        <FeedbackBanner kind={message.kind} message={message.text} onDismiss={() => setMessage(null)} />
+      )}
+
+      <div className="overflow-hidden rounded-xl border border-[#E6DCD0] bg-white">
+        {loading ? (
+          <div className="p-8 text-center text-sm text-[#635160]">Loading submissions...</div>
+        ) : attempts.length === 0 ? (
+          <div className="p-6">
+            <EmptyState
+              title="No submissions in this queue"
+              description="Student examination attempts will appear here once submitted."
+            />
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[780px] text-left text-sm">
+              <thead className="border-b border-[#E6DCD0] bg-[#FDFBF8] text-xs font-medium text-[#635160]">
+                <tr>
+                  <th className="px-5 py-3">Student</th>
+                  <th className="px-5 py-3">Examination</th>
+                  <th className="px-5 py-3">Submitted</th>
+                  <th className="px-5 py-3">Evaluation Status</th>
+                  <th className="px-5 py-3 text-right">Score</th>
+                  <th className="px-5 py-3 text-right">Outcome</th>
+                  <th className="px-5 py-3 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#F3ECE2]">
+                {attempts.map((att) => (
+                  <tr key={att.id} className="hover:bg-[#FDFBF8]">
+                    <td className="px-5 py-3.5">
+                      <p className="font-semibold text-[#2B1428]">{att.studentName}</p>
+                      <p className="font-mono text-xs text-[#635160] tabular-nums">
+                        {att.studentCode} · {att.className}
+                      </p>
+                    </td>
+                    <td className="px-5 py-3.5">
+                      <p className="font-medium text-[#3E2C3B]">{att.examTitle}</p>
+                      <p className="text-xs text-[#635160]">{att.subjectName}</p>
+                    </td>
+                    <td className="px-5 py-3.5 font-mono text-xs text-[#635160] tabular-nums whitespace-nowrap">
+                      {formatDateTime(att.submittedAt || att.startedAt)}
+                      {att.autoSubmitted && <span className="block text-[#B45309]">Auto-submitted</span>}
+                    </td>
+                    <td className="px-5 py-3.5 text-xs font-semibold">
+                      {att.status === 'submitted' ? (
+                        <span className="text-[#B45309]">Pending review</span>
+                      ) : att.status === 'graded' ? (
+                        <span className="text-[#15803D]">Graded</span>
