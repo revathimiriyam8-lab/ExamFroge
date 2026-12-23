@@ -414,3 +414,107 @@ export function StudentPortalView({mode}: StudentPortalViewProps) {
                 className="rounded-lg border border-[#D2C4B4] px-4 py-2 text-sm font-medium text-[#3E2C3B] hover:bg-[#F3ECE2] cursor-pointer"
               >
                 Continue Exam
+              </button>
+              <button
+                type="button"
+                disabled={submitting}
+                onClick={() => submitExamSession(false)}
+                className="rounded-lg bg-[#C2410C] px-5 py-2 text-sm font-medium text-white hover:bg-[#9A3412] disabled:opacity-60 cursor-pointer"
+              >
+                {submitting ? 'Submitting...' : 'Confirm & Submit'}
+              </button>
+            </div>
+          </div>
+        </Modal>
+      </div>
+    );
+  }
+
+  // ---- Student Results & History View ----
+  if (mode === 'results') {
+    return (
+      <div className="space-y-5">
+        <div>
+          <h2 className="font-display text-2xl font-semibold text-[#2B1428]">Results & History</h2>
+          <p className="text-sm text-[#635160]">
+            Track completed examinations, published scores, faculty feedback, and pass/fail status.
+          </p>
+        </div>
+
+        {message && (
+          <FeedbackBanner kind={message.kind} message={message.text} onDismiss={() => setMessage(null)} />
+        )}
+
+        <div className="overflow-hidden rounded-xl border border-[#E6DCD0] bg-white">
+          {loading ? (
+            <div className="p-8 text-center text-sm text-[#635160]">Loading results...</div>
+          ) : results.length === 0 ? (
+            <div className="p-6">
+              <EmptyState
+                title="No examination history yet"
+                description="Your submitted examinations and published grades will appear here."
+              />
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[720px] text-left text-sm">
+                <thead className="border-b border-[#E6DCD0] bg-[#FDFBF8] text-xs font-medium text-[#635160]">
+                  <tr>
+                    <th className="px-5 py-3">Examination</th>
+                    <th className="px-5 py-3">Submitted</th>
+                    <th className="px-5 py-3">Status</th>
+                    <th className="px-5 py-3 text-right">Marks</th>
+                    <th className="px-5 py-3 text-right">Outcome</th>
+                    <th className="px-5 py-3 text-right">Details</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#F3ECE2]">
+                  {results.map((r) => (
+                    <tr key={r.id} className="hover:bg-[#FDFBF8]">
+                      <td className="px-5 py-3.5">
+                        <p className="font-semibold text-[#2B1428]">{r.examTitle}</p>
+                        <p className="text-xs text-[#635160]">{r.subjectName}</p>
+                      </td>
+                      <td className="px-5 py-3.5 font-mono text-xs text-[#635160] tabular-nums">
+                        {formatDateTime(r.submittedAt)}
+                        {r.autoSubmitted && <span className="block text-[#B45309]">Auto-submitted</span>}
+                      </td>
+                      <td className="px-5 py-3.5 text-xs font-semibold">
+                        {r.status !== 'graded' ? (
+                          <span className="text-[#B45309]">Awaiting faculty grading</span>
+                        ) : !r.resultsPublished ? (
+                          <span className="text-[#635160]">Under review</span>
+                        ) : (
+                          <span className="text-[#15803D]">Published</span>
+                        )}
+                      </td>
+                      <td className="px-5 py-3.5 text-right font-mono tabular-nums text-[#2B1428]">
+                        {r.resultsPublished && r.status === 'graded'
+                          ? `${r.marksObtained} / ${r.totalMarks} (${r.percentage}%)`
+                          : '—'}
+                      </td>
+                      <td className="px-5 py-3.5 text-right text-xs font-semibold">
+                        {r.resultsPublished && r.status === 'graded' ? (
+                          <span className={r.passed ? 'text-[#15803D]' : 'text-[#B91C1C]'}>
+                            {r.passed ? 'Passed' : 'Failed'}
+                          </span>
+                        ) : (
+                          <span className="text-[#635160]">Pending</span>
+                        )}
+                      </td>
+                      <td className="px-5 py-3.5 text-right">
+                        {r.resultsPublished && r.status === 'graded' ? (
+                          <button
+                            type="button"
+                            onClick={() => openResultDetail(r.id)}
+                            className="inline-flex items-center gap-1 text-xs font-semibold text-[#C2410C] hover:underline cursor-pointer"
+                          >
+                            <Eye className="h-3.5 w-3.5" />
+                            View Sheet
+                          </button>
+                        ) : (
+                          <span className="text-xs text-[#635160]">Locked</span>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
