@@ -571,3 +571,98 @@ export function ExamBuilderView({mode, subjects, classes, user}: ExamBuilderView
                 min="0"
                 step="0.5"
                 required
+                className="exam-input font-mono tabular-nums"
+                value={passingMarks}
+                onChange={(e) => setPassingMarks(e.target.value)}
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-medium text-[#3E2C3B]">Start Window</label>
+              <input
+                type="datetime-local"
+                required
+                className="exam-input text-xs"
+                value={startDate}
+                onChange={(e) => setStartDate(e.target.value)}
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-medium text-[#3E2C3B]">End Window</label>
+              <input
+                type="datetime-local"
+                required
+                className="exam-input text-xs"
+                value={endDate}
+                onChange={(e) => setEndDate(e.target.value)}
+              />
+            </div>
+          </div>
+
+          {/* Question Selector */}
+          <div>
+            <div className="mb-2 flex items-center justify-between">
+              <label className="text-xs font-semibold text-[#3E2C3B]">
+                Select Questions ({selectedQIds.length} chosen · {selectedTotalMarks} total marks)
+              </label>
+            </div>
+            <div className="max-h-52 space-y-1.5 overflow-y-auto rounded-lg border border-[#E6DCD0] bg-[#FDFBF8] p-3">
+              {candidateQuestions.length === 0 ? (
+                <p className="py-4 text-center text-xs text-[#635160]">
+                  No questions found for this subject yet. Add items in Question Bank first.
+                </p>
+              ) : (
+                candidateQuestions.map((q) => (
+                  <label
+                    key={q.id}
+                    className={`flex items-start gap-2.5 rounded-lg border px-3 py-2 text-xs cursor-pointer transition-colors ${
+                      selectedQIds.includes(q.id)
+                        ? 'border-[#C2410C] bg-[#FFF7ED]'
+                        : 'border-[#E6DCD0] bg-white hover:bg-[#FAF6F0]'
+                    }`}
+                  >
+                    <input
+                      type="checkbox"
+                      className="mt-0.5"
+                      checked={selectedQIds.includes(q.id)}
+                      onChange={() => toggleItem(selectedQIds, q.id, setSelectedQIds)}
+                    />
+                    <div className="min-w-0 flex-1">
+                      <p className="font-medium text-[#2B1428]">{q.text}</p>
+                      <p className="mt-0.5 text-[11px] text-[#635160] tabular-nums">
+                        {questionTypeLabel(q.type)} · {q.topic} · {q.difficulty} · {q.marks} marks
+                      </p>
+                    </div>
+                  </label>
+                ))
+              )}
+            </div>
+          </div>
+
+          {/* Assign Classes */}
+          <div>
+            <label className="mb-1.5 block text-xs font-semibold text-[#3E2C3B]">Assign to Classes</label>
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              {classes.map((c) => (
+                <label
+                  key={c.id}
+                  className="flex items-center gap-2 rounded-lg border border-[#E6DCD0] px-3 py-2 text-xs text-[#2B1428] cursor-pointer"
+                >
+                  <input
+                    type="checkbox"
+                    checked={selectedClassIds.includes(c.id)}
+                    onChange={() => toggleItem(selectedClassIds, c.id, setSelectedClassIds)}
+                  />
+                  <span>{c.name}</span>
+                </label>
+              ))}
+            </div>
+          </div>
+
+          {/* Optional Individual Students */}
+          <div>
+            <label className="mb-1.5 block text-xs font-semibold text-[#3E2C3B]">
+              Additional Individual Students (optional)
+            </label>
+            <div className="grid max-h-28 grid-cols-2 gap-1.5 overflow-y-auto rounded-lg border border-[#E6DCD0] p-2 sm:grid-cols-3">
+              {students.map((st) => (
+                <label key={st.id} className="flex items-center gap-1.5 text-xs text-[#3E2C3B] cursor-pointer">
