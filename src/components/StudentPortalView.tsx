@@ -206,3 +206,107 @@ export function StudentPortalView({mode}: StudentPortalViewProps) {
       setMessage({kind: 'error', text: err instanceof Error ? err.message : 'Detailed results are not yet published.'});
     }
   }
+
+  // ---- Interactive Live Exam Runner ----
+  if (activeAttempt && activeExam && sessionQuestions.length > 0) {
+    const q = sessionQuestions[currentIdx];
+    const answeredCount = sessionQuestions.filter((item) => (answers[item.id] || '').trim().length > 0).length;
+    const isUrgent = remainingSeconds <= 120;
+
+    return (
+      <div className="space-y-5">
+        {/* Session Header Bar */}
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[#4D2847] bg-[#2B1428] px-5 py-4 text-white">
+          <div className="min-w-0">
+            <p className="text-xs text-[#E2D5DF]">
+              Server-Managed Session · {answeredCount} of {sessionQuestions.length} answered
+            </p>
+            <h2 className="truncate font-display text-xl font-semibold">{activeExam.title}</h2>
+          </div>
+          <div className="flex items-center gap-4">
+            <div className="text-right">
+              <p className="text-[11px] text-[#E2D5DF]">
+                {saveState === 'saving'
+                  ? 'Saving answer...'
+                  : saveState === 'saved'
+                    ? 'Saved safely'
+                    : saveState === 'error'
+                      ? 'Save delayed'
+                      : 'Autosave ready'}
+              </p>
+              <div
+                className={`inline-flex items-center gap-1.5 font-mono text-xl font-semibold tabular-nums ${
+                  isUrgent ? 'text-[#FDBA74]' : 'text-white'
+                }`}
+              >
+                <Clock className="h-4 w-4 text-[#F97316]" />
+                {formatCountdown(remainingSeconds)}
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setConfirmSubmitOpen(true)}
+              className="rounded-lg bg-[#EA580C] px-4 py-2 text-sm font-semibold text-white hover:bg-[#C2410C] cursor-pointer whitespace-nowrap"
+            >
+              Submit Exam
+            </button>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+          {/* Active Question Panel */}
+          <div className="rounded-xl border border-[#E6DCD0] bg-white p-6 lg:col-span-8">
+            <div className="flex items-center justify-between gap-3 border-b border-[#F3ECE2] pb-3 text-xs text-[#635160]">
+              <span>
+                Question {currentIdx + 1} of {sessionQuestions.length} · {questionTypeLabel(q.type)} · {q.topic}
+              </span>
+              <span className="font-mono font-semibold text-[#2B1428] tabular-nums">
+                {q.marks} {q.marks === 1 ? 'mark' : 'marks'}
+              </span>
+            </div>
+
+            <p className="mt-5 text-base font-medium leading-relaxed text-[#2B1428]">{q.text}</p>
+
+            <div className="mt-6">
+              {(q.type === 'mcq' || q.type === 'true_false') && (
+                <div className="space-y-2.5">
+                  {(q.options || ['True', 'False']).map((option) => {
+                    const selected = answers[q.id] === option;
+                    return (
+                      <label
+                        key={option}
+                        className={`flex items-center gap-3 rounded-lg border px-4 py-3 text-sm transition-colors cursor-pointer ${
+                          selected
+                            ? 'border-[#C2410C] bg-[#FFF7ED] font-medium text-[#2B1428]'
+                            : 'border-[#E6DCD0] bg-[#FDFBF8] text-[#3E2C3B] hover:border-[#D2C4B4]'
+                        }`}
+                      >
+                        <input
+                          type="radio"
+                          name={`q_${q.id}`}
+                          checked={selected}
+                          onChange={() => saveSingleAnswer(q.id, option)}
+                        />
+                        <span>{option}</span>
+                      </label>
+                    );
+                  })}
+                </div>
+              )}
+
+              {q.type === 'fill_blank' && (
+                <div>
+                  <label className="mb-1.5 block text-xs font-medium text-[#635160]">Your Answer</label>
+                  <input
+                    type="text"
+                    className="exam-input max-w-md"
+                    placeholder="Type your concise answer..."
+                    value={answers[q.id] || ''}
+                    onChange={(e) => saveSingleAnswer(q.id, e.target.value)}
+                  />
+                </div>
+              )}
+
+              {(q.type === 'short_answer' || q.type === 'long_answer') && (
+                <div>
+                  <label className="mb-1.5 block text-xs font-medium text-[#635160]">
