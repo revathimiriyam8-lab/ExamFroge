@@ -235,3 +235,82 @@ export function QuestionBankView({subjects}: QuestionBankViewProps) {
                     <span className="font-semibold text-[#C2410C]">
                       {subjectMap.get(q.subjectId)?.name || 'General'}
                     </span>
+                    <span aria-hidden="true"> · </span>
+                    <span>{q.topic}</span>
+                    <span aria-hidden="true"> · </span>
+                    <span>{questionTypeLabel(q.type)}</span>
+                    <span aria-hidden="true"> · </span>
+                    <span
+                      className={
+                        q.difficulty === 'easy'
+                          ? 'text-[#15803D]'
+                          : q.difficulty === 'medium'
+                            ? 'text-[#B45309]'
+                            : 'text-[#B91C1C]'
+                      }
+                    >
+                      {difficultyLabel(q.difficulty)}
+                    </span>
+                    <span aria-hidden="true"> · </span>
+                    <span className="font-mono font-medium text-[#2B1428] tabular-nums">
+                      {q.marks} {q.marks === 1 ? 'mark' : 'marks'}
+                    </span>
+                  </p>
+                  <p className="mt-2 text-sm font-medium leading-relaxed text-[#2B1428]">{q.text}</p>
+
+                  {q.options && q.options.length > 0 && (
+                    <div className="mt-3 grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+                      {q.options.map((opt) => (
+                        <div
+                          key={opt}
+                          className={`rounded-lg border px-3 py-1.5 text-xs ${
+                            opt === q.correctAnswer
+                              ? 'border-[#BBF7D0] bg-[#F0FDF4] font-medium text-[#166534]'
+                              : 'border-[#F3ECE2] bg-[#FDFBF8] text-[#635160]'
+                          }`}
+                        >
+                          {opt}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  <p className="mt-3 text-xs text-[#635160]">
+                    <span className="font-semibold text-[#3E2C3B]">Answer key:</span> {q.correctAnswer}
+                  </p>
+                </div>
+
+                <div className="flex shrink-0 items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={() => openEdit(q)}
+                    className="rounded-md p-2 text-[#3E2C3B] hover:bg-[#F3ECE2] cursor-pointer"
+                    title="Edit question"
+                  >
+                    <Pencil className="h-4 w-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleDelete(q)}
+                    className="rounded-md p-2 text-[#B91C1C] hover:bg-[#FEF2F2] cursor-pointer"
+                    title="Delete question"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                </div>
+              </div>
+            </article>
+          ))
+        )}
+      </div>
+
+      {/* Create / Edit Question Modal */}
+      <Modal
+        open={modalOpen}
+        title={editing ? 'Edit Question' : 'Add Question to Bank'}
+        onClose={() => setModalOpen(false)}
+      >
+        <form onSubmit={handleSave} className="space-y-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label className="mb-1 block text-xs font-medium text-[#3E2C3B]">Subject</label>
