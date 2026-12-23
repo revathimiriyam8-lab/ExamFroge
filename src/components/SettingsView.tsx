@@ -165,3 +165,87 @@ export function SettingsView({settings, subjects, classes, onMetaChanged}: Setti
           Configure academic profile, subjects, classes, examination rules, user access, and JSON backups.
         </p>
       </div>
+
+      {message && (
+        <FeedbackBanner kind={message.kind} message={message.text} onDismiss={() => setMessage(null)} />
+      )}
+
+      {/* Institution Profile */}
+      <form onSubmit={saveSettings} className="rounded-xl border border-[#E6DCD0] bg-white p-6 space-y-4">
+        <h3 className="font-display text-lg font-semibold text-[#2B1428]">Institution Profile & Exam Rules</h3>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div>
+            <label className="mb-1 block text-xs font-medium text-[#3E2C3B]">Institution Name</label>
+            <input
+              className="exam-input"
+              required
+              value={form.institutionName}
+              onChange={(e) => setForm({...form, institutionName: e.target.value})}
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-xs font-medium text-[#3E2C3B]">Academic Year</label>
+            <input
+              className="exam-input"
+              required
+              value={form.academicYear}
+              onChange={(e) => setForm({...form, academicYear: e.target.value})}
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-xs font-medium text-[#3E2C3B]">Contact Email</label>
+            <input
+              type="email"
+              className="exam-input"
+              required
+              value={form.contactEmail}
+              onChange={(e) => setForm({...form, contactEmail: e.target.value})}
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-xs font-medium text-[#3E2C3B]">Default Passing %</label>
+            <input
+              type="number"
+              min="0"
+              max="100"
+              className="exam-input font-mono tabular-nums"
+              value={form.defaultPassingPercent}
+              onChange={(e) => setForm({...form, defaultPassingPercent: Number(e.target.value)})}
+            />
+          </div>
+        </div>
+        <div>
+          <label className="mb-1 block text-xs font-medium text-[#3E2C3B]">Address</label>
+          <input
+            className="exam-input"
+            value={form.address}
+            onChange={(e) => setForm({...form, address: e.target.value})}
+          />
+        </div>
+        <div>
+          <label className="mb-1 block text-xs font-medium text-[#3E2C3B]">Global Examination Rules</label>
+          <textarea
+            rows={3}
+            className="exam-input"
+            value={form.examRules}
+            onChange={(e) => setForm({...form, examRules: e.target.value})}
+          />
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#E6DCD0] pt-4">
+          <label className="flex items-center gap-2 text-sm text-[#2B1428] cursor-pointer">
+            <input
+              type="checkbox"
+              checked={form.allowSelfRegistration}
+              onChange={(e) => setForm({...form, allowSelfRegistration: e.target.checked})}
+            />
+            Allow student & teacher self-registration
+          </label>
+          <button
+            type="submit"
+            disabled={saving}
+            className="rounded-lg bg-[#C2410C] px-5 py-2 text-sm font-medium text-white hover:bg-[#9A3412] disabled:opacity-60 cursor-pointer"
+          >
+            {saving ? 'Saving...' : 'Save Settings'}
+          </button>
+        </div>
+      </form>
