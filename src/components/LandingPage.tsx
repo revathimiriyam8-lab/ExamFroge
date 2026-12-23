@@ -197,3 +197,69 @@ export function LandingPage({settings, onOpenAuth}: LandingPageProps) {
               <p className="text-sm font-medium text-[#C2410C]">Assessment Lifecycle</p>
               <h2 className="mt-2 font-display text-3xl font-semibold tracking-tight text-[#2B1428]">
                 Four structured stages from paper creation to institutional reports.
+              </h2>
+            </div>
+
+            <div className="mt-10 grid grid-cols-1 gap-8 border-t border-[#E6DCD0] pt-8 md:grid-cols-2 lg:grid-cols-4">
+              {[
+                {
+                  step: '01. Author',
+                  text: 'Build reusable question items tagged with subject, topic, difficulty, marks, and answer keys.',
+                },
+                {
+                  step: '02. Schedule',
+                  text: 'Configure opening and closing windows, duration limits, passing marks, and eligible cohorts.',
+                },
+                {
+                  step: '03. Deliver',
+                  text: 'Server-managed exam sessions strip answer keys, track time, save answers, and auto-lock submissions.',
+                },
+                {
+                  step: '04. Analyze',
+                  text: 'Review subject averages, class pass percentages, student rankings, and difficulty accuracy rates.',
+                },
+              ].map((item) => (
+                <div key={item.step}>
+                  <p className="font-display text-xl font-semibold text-[#2B1428]">{item.step}</p>
+                  <p className="mt-2 text-sm leading-relaxed text-[#635160]">{item.text}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Workspaces & Institutional Section */}
+        <section id="roles" className="border-t border-[#E6DCD0] bg-white py-16 lg:py-20">
+          <div className="mx-auto max-w-[1240px] px-6">
+            <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-stretch">
+              <div className="lg:col-span-5">
+                <div className="h-full min-h-[300px] overflow-hidden rounded-2xl border border-[#E6DCD0] bg-[#3B1D36]">
+                  <img
+                    src={CAMPUS_IMG}
+                    alt="Warm faculty study gallery with plum upholstered chairs and cream arches"
+                    referrerPolicy="no-referrer"
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+              </div>
+              <div className="flex flex-col justify-center lg:col-span-7">
+                <p className="text-sm font-medium text-[#C2410C]">Role-Based Workspaces</p>
+                <h2 className="mt-2 font-display text-3xl font-semibold tracking-tight text-[#2B1428]">
+                  Focused interfaces for every stakeholder.
+                </h2>
+
+                <div className="mt-6 divide-y divide-[#E6DCD0] border-t border-b border-[#E6DCD0]">
+                  <div className="py-4">
+                    <h3 className="font-semibold text-[#2B1428]">Administrator Workspace</h3>
+                    <p className="mt-1 text-sm text-[#635160]">
+                      Manage students, faculty assignments, academic classes, subjects, institution policies, user
+                      access states, full analytics, and JSON backup/restore snapshots.
+                    </p>
+                  </div>
+                  <div className="py-4">
+                    <h3 className="font-semibold text-[#2B1428]">Teacher Workspace</h3>
+                    <p className="mt-1 text-sm text-[#635160]">
+                      Curate the question bank, assemble and schedule exams, review student histories, grade subjective
+                      answers with written feedback, and publish results.
+                    </p>
+                  </div>
