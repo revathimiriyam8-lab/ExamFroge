@@ -92,3 +92,97 @@ export function PeopleView({mode, currentUser, classes, subjects}: PeopleViewPro
     setClassId(classes[0]?.id || 'cls_se_a');
     setCourse(classes[0]?.course || 'B.Sc Computer Science');
     setEnrollmentYear('2026');
+    setPhone('');
+    setTeacherCode('');
+    setDepartment('Academic Faculty');
+    setSelectedSubjects([]);
+    setSelectedClasses([]);
+    setCanCreateExams(true);
+    setActive(true);
+    setModalOpen(true);
+  }
+
+  function openEditStudent(s: StudentRow) {
+    setEditingId(s.id);
+    setName(s.name);
+    setEmail(s.email);
+    setPassword('');
+    setStudentId(s.studentId || '');
+    setClassId(s.classId || classes[0]?.id || '');
+    setCourse(s.course || '');
+    setEnrollmentYear(s.enrollmentYear || '2026');
+    setPhone(s.phone || '');
+    setActive(s.active);
+    setModalOpen(true);
+  }
+
+  function openEditTeacher(t: TeacherRow) {
+    setEditingId(t.id);
+    setName(t.name);
+    setEmail(t.email);
+    setPassword('');
+    setTeacherCode(t.teacherCode || '');
+    setDepartment(t.department || '');
+    setSelectedSubjects(t.subjectIds || []);
+    setSelectedClasses(t.classIds || []);
+    setCanCreateExams(t.canCreateExams !== false);
+    setActive(t.active);
+    setModalOpen(true);
+  }
+
+  async function handleSave(e: React.FormEvent) {
+    e.preventDefault();
+    try {
+      if (mode === 'students') {
+        const body: Record<string, unknown> = {
+          name,
+          email,
+          studentId: studentId || undefined,
+          classId,
+          course,
+          enrollmentYear,
+          phone,
+          active,
+        };
+        if (password.trim()) body.password = password.trim();
+        await apiRequest(editingId ? `/api/students/${editingId}` : '/api/students', {
+          method: editingId ? 'PUT' : 'POST',
+          body: JSON.stringify(body),
+        });
+        setMessage({kind: 'success', text: editingId ? 'Student profile updated.' : 'Student created.'});
+      } else {
+        const body: Record<string, unknown> = {
+          name,
+          email,
+          teacherCode: teacherCode || undefined,
+          department,
+          subjectIds: selectedSubjects,
+          classIds: selectedClasses,
+          canCreateExams,
+          active,
+        };
+        if (password.trim()) body.password = password.trim();
+        await apiRequest(editingId ? `/api/teachers/${editingId}` : '/api/teachers', {
+          method: editingId ? 'PUT' : 'POST',
+          body: JSON.stringify(body),
+        });
+        setMessage({kind: 'success', text: editingId ? 'Teacher profile updated.' : 'Teacher created.'});
+      }
+      setModalOpen(false);
+      loadData();
+    } catch (err) {
+      setMessage({kind: 'error', text: err instanceof Error ? err.message : 'Unable to save record.'});
+    }
+  }
+
+  async function handleDelete(id: string, label: string) {
+    if (!window.confirm(`Remove ${label}? This action cannot be undone.`)) return;
+    try {
+      await apiRequest(mode === 'students' ? `/api/students/${id}` : `/api/teachers/${id}`, {
+        method: 'DELETE',
+      });
+      setMessage({kind: 'success', text: `Removed ${label}.`});
+      loadData();
+    } catch (err) {
+      setMessage({kind: 'error', text: err instanceof Error ? err.message : 'Unable to delete record.'});
+    }
