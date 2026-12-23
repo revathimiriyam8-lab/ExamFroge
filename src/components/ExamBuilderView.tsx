@@ -380,3 +380,98 @@ export function ExamBuilderView({mode, subjects, classes, user}: ExamBuilderView
           Loading examinations...
         </div>
       ) : filteredExams.length === 0 ? (
+        <EmptyState
+          title="No examinations match this view"
+          description="Change the filter tab or assemble a new examination paper."
+        />
+      ) : (
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          {filteredExams.map((exam) => {
+            const stateColor =
+              exam.windowState === 'active'
+                ? 'text-[#15803D]'
+                : exam.windowState === 'upcoming'
+                  ? 'text-[#B45309]'
+                  : exam.windowState === 'completed'
+                    ? 'text-[#3E2C3B]'
+                    : 'text-[#635160]';
+
+            return (
+              <article key={exam.id} className="flex flex-col justify-between rounded-xl border border-[#E6DCD0] bg-white p-5">
+                <div>
+                  <div className="flex items-start justify-between gap-3">
+                    <p className="text-xs text-[#635160]">
+                      <span className="font-semibold text-[#C2410C]">{exam.subjectName}</span>
+                      <span aria-hidden="true"> · </span>
+                      <span className={`font-semibold capitalize ${stateColor}`}>{exam.windowState}</span>
+                      {exam.randomizeQuestions && (
+                        <>
+                          <span aria-hidden="true"> · </span>
+                          <span>Randomized</span>
+                        </>
+                      )}
+                    </p>
+                    <span className="font-mono text-xs font-semibold text-[#2B1428] tabular-nums whitespace-nowrap">
+                      {exam.totalMarks} marks
+                    </span>
+                  </div>
+
+                  <h3 className="mt-2 font-display text-lg font-semibold text-[#2B1428] leading-snug">
+                    {exam.title}
+                  </h3>
+                  <p className="mt-1 text-sm text-[#635160] line-clamp-2">{exam.description}</p>
+
+                  <div className="mt-4 grid grid-cols-2 gap-x-4 gap-y-1.5 border-t border-[#F3ECE2] pt-3 text-xs text-[#635160] tabular-nums">
+                    <div>
+                      <span className="font-medium text-[#3E2C3B]">Opens:</span> {formatDateTime(exam.startDate)}
+                    </div>
+                    <div>
+                      <span className="font-medium text-[#3E2C3B]">Closes:</span> {formatDateTime(exam.endDate)}
+                    </div>
+                    <div>
+                      <span className="font-medium text-[#3E2C3B]">Duration:</span> {exam.durationMinutes} min
+                    </div>
+                    <div>
+                      <span className="font-medium text-[#3E2C3B]">Passing:</span> {exam.passingMarks} / {exam.totalMarks}
+                    </div>
+                    <div>
+                      <span className="font-medium text-[#3E2C3B]">Questions:</span> {exam.questionIds.length}
+                    </div>
+                    <div>
+                      <span className="font-medium text-[#3E2C3B]">Classes:</span> {exam.assignedClassIds.length} cohorts
+                    </div>
+                  </div>
+                </div>
+
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#E6DCD0] pt-3.5">
+                  <button
+                    type="button"
+                    onClick={() => toggleResultsPublished(exam)}
+                    className={`text-xs font-semibold hover:underline cursor-pointer ${
+                      exam.resultsPublished ? 'text-[#15803D]' : 'text-[#C2410C]'
+                    }`}
+                  >
+                    {exam.resultsPublished ? 'Results Published (Hide)' : 'Publish Results'}
+                  </button>
+                  <div className="flex items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => handlePreview(exam.id)}
+                      className="inline-flex items-center gap-1 rounded-md border border-[#E6DCD0] px-2.5 py-1.5 text-xs font-medium text-[#2B1428] hover:bg-[#F3ECE2] cursor-pointer"
+                    >
+                      <Eye className="h-3.5 w-3.5" />
+                      Preview
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => openEdit(exam)}
+                      className="rounded-md p-1.5 text-[#3E2C3B] hover:bg-[#F3ECE2] cursor-pointer"
+                      title="Edit examination"
+                    >
+                      <Pencil className="h-4 w-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDelete(exam)}
+                      className="rounded-md p-1.5 text-[#B91C1C] hover:bg-[#FEF2F2] cursor-pointer"
+                      title="Delete examination"
