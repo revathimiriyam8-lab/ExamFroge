@@ -280,3 +280,97 @@ export function PeopleView({mode, currentUser, classes, subjects}: PeopleViewPro
       <div className="overflow-hidden rounded-xl border border-[#E6DCD0] bg-white">
         {loading ? (
           <div className="p-8 text-center text-sm text-[#635160]">Loading records...</div>
+        ) : mode === 'students' ? (
+          students.length === 0 ? (
+            <div className="p-6">
+              <EmptyState
+                title="No matching students"
+                description="Adjust your search filter or register a new student profile."
+              />
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[780px] text-left text-sm">
+                <thead className="border-b border-[#E6DCD0] bg-[#FDFBF8] text-xs font-medium text-[#635160]">
+                  <tr>
+                    <th className="px-5 py-3">Student ID</th>
+                    <th className="px-5 py-3">Name & Email</th>
+                    <th className="px-5 py-3">Class & Course</th>
+                    <th className="px-5 py-3">Enrolled</th>
+                    <th className="px-5 py-3 text-right">Exams</th>
+                    <th className="px-5 py-3 text-right">Avg Score</th>
+                    <th className="px-5 py-3 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#F3ECE2]">
+                  {students.map((s) => (
+                    <tr key={s.id} className="hover:bg-[#FDFBF8]">
+                      <td className="px-5 py-3.5 font-mono text-xs text-[#3E2C3B] tabular-nums">
+                        {s.studentId || '—'}
+                      </td>
+                      <td className="px-5 py-3.5">
+                        <p className="font-semibold text-[#2B1428]">{s.name}</p>
+                        <p className="text-xs text-[#635160]">{s.email}</p>
+                      </td>
+                      <td className="px-5 py-3.5">
+                        <p className="text-[#3E2C3B]">{classMap.get(s.classId || '') || 'Unassigned'}</p>
+                        <p className="text-xs text-[#635160]">{s.course || '—'}</p>
+                      </td>
+                      <td className="px-5 py-3.5 font-mono text-xs text-[#635160] tabular-nums">
+                        {s.enrollmentYear || '2026'}
+                        {!s.active && <span className="ml-2 text-[#B91C1C]">Inactive</span>}
+                      </td>
+                      <td className="px-5 py-3.5 text-right font-mono tabular-nums text-[#2B1428]">
+                        {s.examsTaken}
+                      </td>
+                      <td className="px-5 py-3.5 text-right font-mono font-semibold tabular-nums text-[#C2410C]">
+                        {s.examsTaken > 0 ? `${s.averagePercentage}%` : '—'}
+                      </td>
+                      <td className="px-5 py-3.5 text-right">
+                        <div className="inline-flex items-center gap-1">
+                          <button
+                            type="button"
+                            onClick={() => openHistory(s)}
+                            className="rounded-md p-1.5 text-[#3E2C3B] hover:bg-[#F3ECE2] cursor-pointer"
+                            title="View exam history"
+                          >
+                            <History className="h-4 w-4" />
+                          </button>
+                          {isAdmin && (
+                            <>
+                              <button
+                                type="button"
+                                onClick={() => openEditStudent(s)}
+                                className="rounded-md p-1.5 text-[#3E2C3B] hover:bg-[#F3ECE2] cursor-pointer"
+                                title="Edit student"
+                              >
+                                <Pencil className="h-4 w-4" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleDelete(s.id, s.name)}
+                                className="rounded-md p-1.5 text-[#B91C1C] hover:bg-[#FEF2F2] cursor-pointer"
+                                title="Remove student"
+                              >
+                                <Trash2 className="h-4 w-4" />
+                              </button>
+                            </>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )
+        ) : filteredTeachers.length === 0 ? (
+          <div className="p-6">
+            <EmptyState
+              title="No matching teachers"
+              description="Add a faculty profile to assign subjects and classes."
+            />
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[780px] text-left text-sm">
