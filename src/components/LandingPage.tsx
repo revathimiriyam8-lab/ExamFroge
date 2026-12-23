@@ -263,3 +263,70 @@ export function LandingPage({settings, onOpenAuth}: LandingPageProps) {
                       answers with written feedback, and publish results.
                     </p>
                   </div>
+                  <div className="py-4">
+                    <h3 className="font-semibold text-[#2B1428]">Student Examination Portal</h3>
+                    <p className="mt-1 text-sm text-[#635160]">
+                      View upcoming and active exams, launch timed sessions with live autosave and question navigation,
+                      and inspect published results with graded explanations.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Integrity Notice */}
+        <section id="integrity" className="border-t border-[#E6DCD0] bg-[#FAF6F0] py-14">
+          <div className="mx-auto max-w-[1240px] px-6">
+            <div className="rounded-2xl border border-[#E6DCD0] bg-white p-7 sm:p-8 flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
+              <div className="flex gap-4 max-w-3xl">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#FFF7ED] text-[#C2410C]">
+                  <ShieldCheck className="h-5 w-5" />
+                </div>
+                <div>
+                  <h3 className="font-display text-xl font-semibold text-[#2B1428]">
+                    Important Academic Integrity Disclosure
+                  </h3>
+                  <p className="mt-1.5 text-sm leading-relaxed text-[#635160]">
+                    ExamForge manages attempt windows, strips answer keys before delivery, validates submissions on the
+                    server, and enforces salted password hashing with role checks. However, without a trusted hosted
+                    production backend, locked-down browser environment, and external proctoring infrastructure, this
+                    platform cannot guarantee secure high-stakes examination conditions.
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => onOpenAuth('login')}
+                className="shrink-0 rounded-lg bg-[#2B1428] px-5 py-2.5 text-sm font-medium text-white hover:bg-[#3B1D36] transition-colors whitespace-nowrap cursor-pointer"
+              >
+                Open ExamForge
+              </button>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer className="border-t border-[#E6DCD0] bg-[#2B1428] text-[#E2D5DF]">
+        <div className="mx-auto flex max-w-[1240px] flex-col gap-4 px-6 py-8 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="font-display text-lg font-semibold text-white">ExamForge</p>
+            <p className="text-xs text-[#E2D5DF]/80">
+              {settings?.institutionName || 'Examination Management System'} · {year}
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-6 text-xs text-[#E2D5DF]/85">
+            <a href="#capabilities" className="hover:text-white transition-colors">Capabilities</a>
+            <a href="#workflow" className="hover:text-white transition-colors">Workflow</a>
+            <a href="#roles" className="hover:text-white transition-colors">Workspaces</a>
+            <button type="button" onClick={() => onOpenAuth('login')} className="hover:text-white transition-colors cursor-pointer">
+              Sign In
+            </button>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}
+
